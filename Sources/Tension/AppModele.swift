@@ -27,8 +27,17 @@ final class AppModele {
     let dossierEssai: Bool
     /// Erreurs des arguments de lancement.
     let erreursArguments: [String]
-    /// Mode simulation (bascule visible à l'étape 5).
+    /// Mode simulation (tension.sh -s) : dossier simulation/, sans contrôle des heures ni identité obligatoire.
+    /// Jamais conservé d'un lancement à l'autre.
+    /// (Bascules désactivées pendant une demande de remise à zéro ; la remise à zéro vérifie de toute façon le mode.)
     var simulation = false { didSet { retour = nil; rafraichir() } }
+    /// Remise à zéro demandée (menu Fichier) : mode et série visés, figés jusqu'à la confirmation.
+    var demandeRAZ: DemandeRAZ?
+
+    struct DemandeRAZ: Equatable {
+        let simulation: Bool
+        let serie: Serie
+    }
 
     private(set) var stockage: Stockage
     private(set) var identite: Identite?
@@ -137,12 +146,93 @@ final class AppModele {
     func preparerRapport() -> Bool {
         rafraichir()
         guard rapportIndisponible == nil, let s = serieRapport else { return false }
+        rapportSerie(s)
+        return true
+    }
+
+    private var pied: PiedDePage { PiedDePage(machine: PiedDePage.machineLocale, le: horloge.maintenant()) }
+
+    private func rapportSerie(_ s: Serie) {
         let mode: ModeRapport = simulation ? .simulation : .normal
-        let pied = PiedDePage(machine: PiedDePage.machineLocale, le: horloge.maintenant())
         rapport = Rapport(titre: "Série du \(Formats.date(s.debut))\(simulation ? " (simulation)" : "")",
                           nomFichier: RapportPDF.nomFichierSerie(s, mode: mode),
                           donnees: RapportPDF.serie(s, identite: identite, mode: mode, pied: pied))
+    }
+
+    // MARK: archives
+
+    /// Séries archivées (terminées et abandonnées), la plus récente en premier.
+    func archives() -> (liste: [SerieArchivee], erreur: String?) {
+        do { return (try stockage.archives().reversed(), nil) } catch { return ([], message(error)) }
+    }
+
+    /// Pourquoi le rapport d'une archive n'est pas disponible (nil s'il l'est).
+    func rapportArchiveIndisponible(_ a: SerieArchivee) -> String? {
+        if a.serie.etat != .terminee || !a.serie.complete { return "Rapport PDF seulement pour une série terminée (18 mesures)." }
+        if identiteManquante { return "Nom, prénom et date de naissance nécessaires pour le rapport (Réglages)." }
+        return nil
+    }
+
+    @discardableResult
+    func preparerRapport(archive a: SerieArchivee) -> Bool {
+        guard rapportArchiveIndisponible(a) == nil else { return false }
+        rapportSerie(a.serie)
         return true
+    }
+
+    // MARK: démonstrations (rien n'est enregistré)
+
+    /// Démonstration (tension.sh -d) : 18 mesures inventées, rapport PDF.
+    func demonstration() {
+        let s = Demonstration.serie(aujourdhui: horloge.aujourdhui())
+        rapport = Rapport(titre: "Démonstration (valeurs inventées)", nomFichier: RapportPDF.nomFichierSerie(s, mode: .demonstration),
+                          donnees: RapportPDF.serie(s, identite: identite, mode: .demonstration, pied: pied))
+    }
+
+    /// Démonstration complète (tension.sh -d -all) : 18 mois de séries inventées, statistiques puis dernière série.
+    func demonstrationComplete() {
+        let ss = Demonstration.complete(aujourdhui: horloge.aujourdhui())
+        rapport = Rapport(titre: "Démonstration complète (\(ss.count) séries inventées)",
+                          nomFichier: RapportPDF.nomFichierStatistiques(le: horloge.aujourdhui(), mode: .demonstration),
+                          donnees: RapportPDF.statistiques(ss, identite: identite, mode: .demonstration, pied: pied,
+                                                           puisSerie: ss.last))
+    }
+
+    // MARK: remise à zéro
+
+    /// Demande de remise à zéro de la série en cours du mode actuel (confirmation dans la fenêtre principale).
+    func demanderRAZ() {
+        rafraichir()
+        guard let s = serie else {
+            retour = Retour(ton: .info, lignes: ["Pas de série \(simulation ? "de simulation " : "")en cours : rien à effacer."])
+            return
+        }
+        demandeRAZ = DemandeRAZ(simulation: simulation, serie: s)
+    }
+
+    /// Remise à zéro (tension.sh -r) confirmée : efface définitivement la série visée par la demande, seulement si
+    /// c'est toujours la série en cours de ce mode (sinon rien n'est effacé).
+    func remettreAZero(_ d: DemandeRAZ) {
+        demandeRAZ = nil
+        let nom = d.simulation ? "de simulation " : ""
+        let st = Stockage(racine: racine, simulation: d.simulation)
+        do {
+            guard try st.lireSerie() == d.serie else {
+                retour = Retour(ton: .erreur, lignes: ["Remise à zéro annulée : la série \(nom)a changé depuis la demande. Rien n'a été effacé."])
+                rafraichir()
+                return
+            }
+            if let s = try st.effacerSerieEnCours() {
+                retour = Retour(ton: .attention, lignes: [
+                    "Série \(nom)du \(Formats.date(s.debut)) effacée (\(s.mesures.count) mesure(s)). "
+                    + "La prochaine mesure commencera une nouvelle série le matin."])
+            } else {
+                retour = Retour(ton: .info, lignes: ["Pas de série \(nom)en cours : rien à effacer (les séries archivées ne sont jamais touchées)."])
+            }
+        } catch {
+            retour = Retour(ton: .erreur, lignes: [message(error)])
+        }
+        rafraichir()
     }
 
     /// Pourquoi le PDF des statistiques n'est pas disponible (nil s'il l'est).

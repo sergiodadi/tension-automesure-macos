@@ -11,6 +11,7 @@ struct FenetrePrincipale: View {
         @Bindable var modele = modele
         VStack(spacing: 0) {
             EnTete()
+            if modele.simulation { BandeauSimulation() }
             Divider()
             HStack(alignment: .top, spacing: 0) {
                 ScrollView {
@@ -38,6 +39,13 @@ struct FenetrePrincipale: View {
             }
         }
         .frame(minWidth: 1180, minHeight: 640)
+        .navigationTitle(modele.simulation ? "Tension — SIMULATION" : "Tension")
+        .alert(modele.demandeRAZ.map(titreRAZ) ?? "", isPresented: Binding(get: { modele.demandeRAZ != nil },
+                                                                           set: { if !$0 { modele.demandeRAZ = nil } }),
+               presenting: modele.demandeRAZ) { d in
+            Button("Effacer définitivement", role: .destructive) { modele.remettreAZero(d) }
+            Button("Annuler", role: .cancel) { modele.demandeRAZ = nil }
+        } message: { d in Text(messageRAZ(d)) }
         .sheet(item: $modele.feuille, onDismiss: { modele.feuilleFermee() }) { f in
             switch f {
             case .conseils:
@@ -61,6 +69,18 @@ struct FenetrePrincipale: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             modele.rafraichir()
         }
+    }
+
+    private func titreRAZ(_ d: AppModele.DemandeRAZ) -> String {
+        d.simulation ? "Remettre à zéro la série de simulation ?" : "Remettre à zéro la série en cours (vraies mesures) ?"
+    }
+
+    private func messageRAZ(_ d: AppModele.DemandeRAZ) -> String {
+        let s = d.serie
+        var t = "Série \(d.simulation ? "de simulation " : "")commencée le \(Formats.date(s.debut)) : "
+            + "\(s.mesures.count) mesure(s) seront effacées définitivement."
+        if s.complete { t += "\n\nAttention : cette série est COMPLÈTE (18 mesures) ; effacée, elle ne comptera pas dans les statistiques." }
+        return t + "\n\nLes séries déjà archivées ne sont pas touchées."
     }
 
     private var prochainCreneau: Creneau? {
@@ -94,6 +114,11 @@ private struct EnTete: View {
                 Button("Renseigner…") { modele.feuille = .identite }
             }
             Spacer()
+            Toggle("Simulation", isOn: Bindable(modele).simulation)
+                .toggleStyle(.switch)
+                .disabled(modele.demandeRAZ != nil)
+                .help("Mode simulation : série séparée, sans contrôle des heures (⇧⌘S)")
+                .padding(.trailing, 8)
             Button {
                 if modele.preparerRapport() { openWindow(id: "rapport") }
             } label: { Label("Rapport PDF", systemImage: "doc.richtext") }
@@ -101,12 +126,27 @@ private struct EnTete: View {
                 .help(modele.rapportIndisponible ?? "Rapport PDF de la série : aperçu, enregistrement, impression (⌘R)")
             Button { openWindow(id: "statistiques") } label: { Label("Statistiques", systemImage: "chart.xyaxis.line") }
                 .help("Statistiques des séries complètes (⌘T)")
+            Button { openWindow(id: "archives") } label: { Label("Archives", systemImage: "archivebox") }
+                .help("Séries terminées et abandonnées (⇧⌘A)")
             Button { modele.feuille = .conseils } label: { Label("Bien mesurer", systemImage: "heart.text.clipboard") }
                 .help("Conseils pour bien mesurer sa tension (⌘?)")
             Button { openSettings() } label: { Label("Identité", systemImage: "person.text.rectangle") }
                 .help("Nom, prénom, date de naissance (Réglages)")
         }
         .padding(.horizontal, 20).padding(.vertical, 12)
+    }
+}
+
+/// Bandeau du mode simulation.
+private struct BandeauSimulation: View {
+    var body: some View {
+        Label("SIMULATION : série séparée (dossier « simulation »), sans contrôle des heures ni identité obligatoire. "
+              + "La vraie série n'est pas touchée.", systemImage: "testtube.2")
+            .font(.callout.weight(.semibold))
+            .foregroundStyle(Color(hex: "#8a3c00"))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20).padding(.vertical, 8)
+            .background(Color(hex: "#ffe0b2"))
     }
 }
 
@@ -123,7 +163,8 @@ private struct ProchaineMesure: View {
                 let (a, _) = p.serie.bornes(p.creneau)
                 Text(p.creneau.libelle.prefix(1).uppercased() + p.creneau.libelle.dropFirst())
                     .font(.title2.weight(.semibold))
-                Text("\(Formats.jourSemaineLong(a.jour)), \(Formats.fenetre(p.creneau.seance))")
+                Text(modele.simulation ? "Simulation : mesure acceptée à toute heure."
+                                       : "\(Formats.jourSemaineLong(a.jour)), \(Formats.fenetre(p.creneau.seance))")
                     .foregroundStyle(.secondary)
                 if !p.aArchiver.isEmpty {
                     // Série complète ou séance manquée : l'archivage ne se fera qu'à l'enregistrement de la mesure.

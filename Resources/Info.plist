@@ -6,6 +6,7 @@
     <key>CFBundleName</key><string>Tension</string>
     <key>CFBundleDisplayName</key><string>Tension</string>
     <key>CFBundleExecutable</key><string>Tension</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>0.0.0</string>
     <key>CFBundleVersion</key><string>1</string>

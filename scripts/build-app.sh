@@ -11,6 +11,14 @@ rm -rf build && mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources"
 cp "$BIN" "$OUT/Contents/MacOS/Tension"
 cp Resources/Info.plist "$OUT/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$OUT/Contents/Info.plist"
+# Icône : PNG 1024 dessiné par make-icon.swift, déclinaisons par sips, .icns par iconutil.
+IS=build/AppIcon.iconset; mkdir -p "$IS"
+swift scripts/make-icon.swift build/icon-1024.png >/dev/null
+for t in 16 32 128 256 512; do
+  sips -z $t $t build/icon-1024.png --out "$IS/icon_${t}x${t}.png" >/dev/null
+  sips -z $((t*2)) $((t*2)) build/icon-1024.png --out "$IS/icon_${t}x${t}@2x.png" >/dev/null
+done
+iconutil -c icns "$IS" -o "$OUT/Contents/Resources/AppIcon.icns" && echo "icône : AppIcon.icns"
 codesign --force --sign - "$OUT"
 codesign --verify "$OUT" && echo "signature ad hoc OK"
 DEST="$HOME/Applications/Tension.app"
