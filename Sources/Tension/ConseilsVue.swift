@@ -28,7 +28,10 @@ struct ConseilsVue: View {
                         "**3 mesures le matin**, avant le petit-déjeuner et avant de prendre ses médicaments.",
                         "**3 mesures le soir**, avant le coucher.",
                         "**À 1 à 2 minutes d'intervalle**, pendant **3 jours de suite** : 18 mesures en tout.",
-                        "En automesure, la tension est normale si la moyenne est **inférieure à 135/85 mmHg**.",
+                        "En automesure, la tension est normale si la moyenne est **inférieure à 135/85 mmHg** (13,5/8,5).",
+                        "En France, on dit souvent « 13/8 » pour 130/80 : ce sont des centimètres de mercure. Le tensiomètre "
+                            + "et l'application utilisent les millimètres de mercure (mmHg) : saisir les valeurs telles "
+                            + "qu'elles s'affichent (par exemple 132 et 84).",
                     ])
                     section("Avant de mesurer", "cup.and.saucer", [
                         "Pendant les 30 minutes qui précèdent : pas d'exercice physique, pas de tabac, pas de repas, "

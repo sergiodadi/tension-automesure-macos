@@ -76,7 +76,7 @@ private struct Resume: View {
             }
             let d = st.derniere!.agregat
             VStack(alignment: .leading, spacing: 4) {
-                Text("Moyenne générale : \(Formats.tension(g.sys, g.dia)) mmHg").font(.title2.bold())
+                Text("Moyenne générale : \(Formats.tension(g.sys, g.dia)) mmHg (≈ \(Formats.cmHg(g.sys, g.dia)))").font(.title2.bold())
                 Text("Dernière série \(Formats.tension(d.sys, d.dia, separateur: "/")) · séries ≥ 135/85 : \(st.auDessus)/\(n) · "
                      + "pouls moyen \(Formats.nombre(g.pouls)) · matins \(Formats.tension(g.matin.sys, g.matin.dia, separateur: "/")) · "
                      + "soirs \(Formats.tension(g.soir.sys, g.soir.dia, separateur: "/"))")

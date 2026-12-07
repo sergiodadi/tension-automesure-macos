@@ -20,6 +20,13 @@ public enum Formats {
         "\(nombre(s))\(separateur)\(nombre(d))"
     }
 
+    /// Équivalent courant en centimètres de mercure (« 13/8 » pour 130/80 mmHg), arrondi à 0,1 :
+    /// « 13/8,1 » pour 129,9 / 81,3 ; vide si une valeur manque.
+    public static func cmHg(_ s: Double?, _ d: Double?) -> String {
+        guard let s, let d else { return "" }
+        return "\(nombre(arrondi1(s / 10)))/\(nombre(arrondi1(d / 10)))"
+    }
+
     /// Écart signé : « +1,5 », « -3 », « +0 ».
     public static func ecart(_ v: Double?) -> String {
         guard let v else { return "—" }

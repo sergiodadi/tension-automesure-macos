@@ -46,6 +46,8 @@ Toutes les copies d'écran et les exemples utilisent des **données inventées**
 - Moins d'une minute entre deux mesures d'une même séance : simple avertissement (il est conseillé d'attendre
   1 à 2 minutes).
 - Code couleur : vert sous 130/80, jaune de 130/80 à 134/84, rouge à partir de 135/85.
+- Valeurs en **mmHg**, comme sur le tensiomètre. Dans l'usage courant on dit « 13/8 » (centimètres de mercure)
+  pour 130/80 mmHg : l'application rappelle cet équivalent (seuil 135/85 = 13,5/8,5).
 - Nom, prénom et date de naissance (Réglages, ⌘,) sont demandés au premier lancement : ils figurent sur les
   rapports et sont obligatoires pour mesurer.
 
@@ -81,8 +83,14 @@ swift test                    # tests (règles, calculs, format, rapports PDF)
 scripts/build-app.sh          # construit et installe /Applications/Tension.app (signature ad hoc)
 ```
 
-L'application est signée « ad hoc » (sans compte développeur Apple) : au premier lancement d'une copie
-téléchargée, macOS peut demander une confirmation (clic droit › Ouvrir).
+L'application est signée « ad hoc », sans certificat de développeur Apple ni notarisation.
+
+- **Construite depuis les sources** (ci-dessus), elle s'ouvre normalement : elle n'a jamais été téléchargée.
+- **Copie téléchargée** (fichier .zip d'une release, AirDrop, messagerie) : macOS la met en quarantaine et
+  refuse de l'ouvrir (« Tension est endommagé » ou « ne peut pas être vérifié »). Le clic droit › Ouvrir ne
+  suffit plus sur les versions récentes de macOS. Après l'avoir copiée dans Applications, au choix :
+  - Réglages Système › Confidentialité et sécurité › « Ouvrir quand même », après une première tentative ;
+  - ou dans le Terminal : `xattr -dr com.apple.quarantine /Applications/Tension.app`
 
 ### Essais sans toucher aux vraies données
 

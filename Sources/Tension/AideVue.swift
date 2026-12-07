@@ -27,7 +27,8 @@ struct AideVue: View {
                     "La série commence par une mesure du matin ; les séances se suivent (jour 1 matin, jour 1 soir, jour 2 matin…).",
                     "Une séance manquée fait recommencer la série : la série est archivée comme abandonnée (le matin, à l'enregistrement de la mesure suivante ; sinon après confirmation).",
                     "Moins d'une minute après la mesure précédente : la mesure est enregistrée, avec un avertissement.",
-                    "Seuil de l'automesure : moyenne ≥ 135/85 mmHg (à montrer au médecin).",
+                    "Seuil de l'automesure : moyenne ≥ 135/85 mmHg, soit 13,5/8,5 dans l'usage courant (à montrer au médecin).",
+                    "Valeurs en mmHg, comme sur le tensiomètre : « 13/8 » dans l'usage courant correspond à 130/80 mmHg.",
                 ])
                 bloc("Données", [
                     "Sur ce Mac seulement : ~/Library/Application Support/Tension (fichiers JSON). Dossier « simulation » pour le mode simulation.",

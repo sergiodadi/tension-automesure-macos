@@ -302,7 +302,7 @@ final class AppModele {
         l.append(Formats.reste(e.serie))
         if e.complete {
             let t = MoyennesSerie(e.serie).total
-            l.append("Série terminée. Moyenne totale \(Formats.tension(t.sys, t.dia, separateur: "/")) : "
+            l.append("Série terminée. Moyenne totale \(Formats.tension(t.sys, t.dia, separateur: "/")) (≈ \(Formats.cmHg(t.sys, t.dia))) : "
                      + "\(t.niveau.verdict) de 135/85. À montrer au médecin avec le relevé complet.")
         }
         let attention = e.plan.avertissement != nil || e.plan.aArchiver.contains { $0.etat == .abandonnee }
