@@ -39,7 +39,7 @@ Toutes les copies d'écran et les exemples utilisent des **données inventées**
 ## Fonctionnement
 
 - Saisir chaque mesure **juste après l'avoir prise** : l'heure de la saisie est l'heure de la mesure.
-- Séance du **matin entre 07h00 et 08h59**, du **soir entre 19h00 et 21h59**.
+- Séance du **matin entre 06h00 et 09h59**, du **soir entre 19h00 et 22h59**.
 - Une série commence toujours par un matin ; les séances se suivent (jour 1 matin, jour 1 soir, jour 2 matin…).
 - **Séance manquée = la série recommence** : l'ancienne est archivée comme « abandonnée » et n'entre pas dans
   les statistiques (le matin, à l'enregistrement de la mesure suivante ; le reste du temps, après confirmation).

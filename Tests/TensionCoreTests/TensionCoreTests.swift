@@ -67,8 +67,8 @@ final class TensionCoreTests: XCTestCase {
         XCTAssertEqual(Formats.moisAnnee(MoisAnnee(annee: 2026, mois: 2)), "Février 2026")
         XCTAssertEqual(Formats.moisAnnee(MoisAnnee(annee: 2026, mois: 8)), "Août 2026")
         XCTAssertEqual(Formats.moisCourt(j("2026-02-09")), "02/26")
-        XCTAssertEqual(Formats.fenetre(.matin), "entre 07h00 et 08h59")
-        XCTAssertEqual(Formats.fenetre(.soir), "entre 19h00 et 21h59")
+        XCTAssertEqual(Formats.fenetre(.matin), "entre 06h00 et 09h59")
+        XCTAssertEqual(Formats.fenetre(.soir), "entre 19h00 et 22h59")
         XCTAssertEqual(Creneau(jour: 2, seance: .soir, n: 1).libelle, "jour 2, soir, mesure 1/3")
         XCTAssertEqual(Formats.age(0), "0 an")
         XCTAssertEqual(Formats.age(1), "1 an")
@@ -236,7 +236,7 @@ final class TensionCoreTests: XCTestCase {
         guard case .refus(let r) = try Regles.enregistrer(st, maintenant: t("2026-03-09T18:59"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
         XCTAssertEqual(r.motif, .tropTot)
-        XCTAssertEqual(r.messages[0], "Trop tôt : la prochaine mesure (jour 1, soir, mesure 3/3) se fait le 09/03 entre 19h00 et 21h59.")
+        XCTAssertEqual(r.messages[0], "Trop tôt : la prochaine mesure (jour 1, soir, mesure 3/3) se fait le 09/03 entre 19h00 et 22h59.")
         XCTAssertEqual(try Data(contentsOf: st.fichierSerie), avant)
         XCTAssertEqual(noms(st.dossierArchives).count, 3)
     }
@@ -244,14 +244,14 @@ final class TensionCoreTests: XCTestCase {
     func testScenarioSeanceManqueeLeSoir() throws {
         let st = Stockage(racine: try copieExemples())
         let avant = try Data(contentsOf: st.fichierSerie)
-        guard case .refus(let r) = try Regles.enregistrer(st, maintenant: t("2026-03-09T22:00"), sys: "125", dia: "78", pouls: "")
+        guard case .refus(let r) = try Regles.enregistrer(st, maintenant: t("2026-03-09T23:00"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
         XCTAssertEqual(r.motif, .seanceManquee)
         // Écart voulu avec tension.py : pas d'archivage automatique, seulement après confirmation.
         XCTAssertEqual(try Data(contentsOf: st.fichierSerie), avant)
         XCTAssertEqual(noms(st.dossierArchives).count, 3)
-        let u = try Regles.abandonner(st, try XCTUnwrap(r.aAbandonner), maintenant: t("2026-03-09T22:00"))
-        XCTAssertEqual(u.lastPathComponent, "serie-2026-03-09-abandonnee-20260309-220000.json")
+        let u = try Regles.abandonner(st, try XCTUnwrap(r.aAbandonner), maintenant: t("2026-03-09T23:00"))
+        XCTAssertEqual(u.lastPathComponent, "serie-2026-03-09-abandonnee-20260309-230000.json")
         XCTAssertFalse(FileManager.default.fileExists(atPath: st.fichierSerie.path))
         let a = try st.archives().first { $0.fichier.lastPathComponent.hasPrefix("serie-2026-03-09") }
         XCTAssertEqual(a?.serie.etat, .abandonnee)
@@ -284,7 +284,7 @@ final class TensionCoreTests: XCTestCase {
         guard case .refus(let r) = try Regles.enregistrer(st, maintenant: t("2026-03-10T20:00"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
         XCTAssertEqual(r.motif, .pasLeMatin)
-        XCTAssertEqual(r.messages[0], "La première mesure de la série doit être faite le matin, entre 07h00 et 08h59.")
+        XCTAssertEqual(r.messages[0], "La première mesure de la série doit être faite le matin, entre 06h00 et 09h59.")
         XCTAssertFalse(FileManager.default.fileExists(atPath: st.fichierSerie.path))
     }
 
@@ -417,5 +417,25 @@ final class TensionCoreTests: XCTestCase {
         let c = ArgumentsLancement.analyser(["--maintenant", "demain", "--dossier"])
         XCTAssertEqual(c.erreurs.count, 2)
         XCTAssertEqual(Horloge(simulee: t("2026-02-09T07:10")).maintenant(), t("2026-02-09T07:10"))
+    }
+
+    /// Créneaux élargis (07/12/2026) : matin [06:00, 10:00[, soir [19:00, 23:00[.
+    func testCreneauxElargis() throws {
+        XCTAssertEqual(Seance.de(t("2026-03-10T05:59")), nil)
+        XCTAssertEqual(Seance.de(t("2026-03-10T06:00")), .matin)
+        XCTAssertEqual(Seance.de(t("2026-03-10T09:59")), .matin)
+        XCTAssertEqual(Seance.de(t("2026-03-10T10:00")), nil)
+        XCTAssertEqual(Seance.de(t("2026-03-10T18:59")), nil)
+        XCTAssertEqual(Seance.de(t("2026-03-10T22:59")), .soir)
+        XCTAssertEqual(Seance.de(t("2026-03-10T23:00")), nil)
+        // 22:30 : la 3e mesure du soir du jour 1 est acceptée.
+        let st = Stockage(racine: try copieExemples())
+        guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: t("2026-03-09T22:30"), sys: "125", dia: "78", pouls: "")
+        else { return XCTFail() }
+        XCTAssertEqual(e.mesure.creneau, Creneau(jour: 1, seance: .soir, n: 3))
+        // Sans série, 06:15 : nouvelle série.
+        let st2 = Stockage(racine: try copieExemples(sansSerie: true))
+        guard case .enregistre = try Regles.enregistrer(st2, maintenant: t("2026-03-10T06:15"), sys: "125", dia: "78", pouls: "")
+        else { return XCTFail() }
     }
 }

@@ -55,7 +55,7 @@ public enum Formats {
     /// MM/AA (axe du graphique d'évolution)
     public static func moisCourt(_ j: Jour) -> String { String(format: "%02d/%02d", j.mois, j.annee % 100) }
 
-    /// « entre 07h00 et 08h59 »
+    /// « entre 06h00 et 09h59 »
     public static func fenetre(_ s: Seance) -> String {
         let (a, b) = s.fenetre
         return String(format: "entre %02dh00 et %02dh59", a, b - 1)

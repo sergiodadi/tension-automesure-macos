@@ -15,7 +15,8 @@ public enum Seance: String, Codable, Sendable, CaseIterable {
     case matin, soir
 
     /// Fenêtre horaire [début, fin[ en heures locales.
-    public var fenetre: (debut: Int, fin: Int) { self == .matin ? (7, 9) : (19, 22) }
+    /// Matin de 06:00 à 10:00, soir de 19:00 à 23:00 (élargis le 07/12/2026 ; l'heure de fin est exclue).
+    public var fenetre: (debut: Int, fin: Int) { self == .matin ? (6, 10) : (19, 23) }
 
     /// Séance dont la fenêtre contient cette heure, ou nil.
     public static func de(_ t: Instant) -> Seance? {
