@@ -77,6 +77,21 @@ public struct Instant: Hashable, Comparable, Sendable, CustomStringConvertible {
         self.jour = jour; self.heure = heure; self.minute = minute; self.seconde = seconde
     }
 
+    /// Instant à `minutes` après minuit (1440 = minuit du lendemain).
+    public init(jour: Jour, minutes: Int) {
+        self.init(secondes: jour.joursDepuis1970 * 86400 + minutes * 60)
+    }
+
+    /// Depuis les secondes « naïves » depuis le 01/01/1970.
+    public init(secondes s: Int) {
+        let j = Int((Double(s) / 86400).rounded(.down))
+        let r = s - j * 86400
+        self.jour = Jour(joursDepuis1970: j)
+        self.heure = r / 3600; self.minute = (r % 3600) / 60; self.seconde = r % 60
+    }
+
+    public func ajoutant(secondes n: Int) -> Instant { Instant(secondes: secondes + n) }
+
     /// « AAAA-MM-JJTHH:MM », « …:SS » ou « …:SS.ffffff » (fraction ignorée) ; « T » ou espace.
     public init?(iso: String) {
         guard iso.count >= 16 else { return nil }

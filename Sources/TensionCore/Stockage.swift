@@ -32,6 +32,8 @@ public final class Stockage: @unchecked Sendable {
     public var fichierSerie: URL { dossier.appendingPathComponent("serie-en-cours.json") }
     public var dossierArchives: URL { dossier.appendingPathComponent("archives", isDirectory: true) }
     public var fichierIdentite: URL { racine.appendingPathComponent("identite.json") }
+    /// Réglages propres à l'application (créneaux) ; toujours à la racine, même en simulation.
+    public var fichierReglages: URL { racine.appendingPathComponent("reglages.json") }
 
     /// ~/Library/Application Support/Tension
     public static var racineParDefaut: URL {
@@ -191,6 +193,19 @@ public final class Stockage: @unchecked Sendable {
         if let s = try lireSerie() { return s.complete ? s : nil }
         guard let nom = nomsArchives().last(where: { $0.contains("-terminee-") }) else { return nil }
         return try decoder(Serie.self, dossierArchives.appendingPathComponent(nom))
+    }
+
+    // MARK: réglages
+
+    /// Réglages ; valeurs par défaut si le fichier est absent.
+    public func lireReglages() throws -> Reglages {
+        guard FileManager.default.fileExists(atPath: fichierReglages.path) else { return Reglages() }
+        return try decoder(Reglages.self, fichierReglages)
+    }
+
+    public func ecrireReglages(_ r: Reglages) throws {
+        try preparer()
+        try Stockage.ecrireAtomique(r, fichierReglages)
     }
 
     // MARK: identité

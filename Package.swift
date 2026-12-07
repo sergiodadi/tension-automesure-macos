@@ -8,6 +8,8 @@ let package = Package(
     targets: [
         // Modèle, fichiers JSON (format de tension.py), règles, calculs : sans interface, testable.
         .target(name: "TensionCore", path: "Sources/TensionCore"),
+        // Interface SwiftUI.
+        .executableTarget(name: "Tension", dependencies: ["TensionCore"], path: "Sources/Tension"),
         .testTarget(name: "TensionCoreTests", dependencies: ["TensionCore"], path: "Tests/TensionCoreTests",
                     exclude: ["exemples", "croisement.json"]),   // données fictives lues par chemin
     ]
