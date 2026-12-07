@@ -1,4 +1,4 @@
-// AideVue.swift : fenêtre « Aide de Tension » (équivalent de tension.sh -h, adapté à l'application).
+// AideVue.swift : fenêtre « Aide de Tension » (principe, utilisation, règles, données).
 import SwiftUI
 import TensionCore
 
@@ -30,7 +30,7 @@ struct AideVue: View {
                     "Seuil de l'automesure : moyenne ≥ 135/85 mmHg (à montrer au médecin).",
                 ])
                 bloc("Données", [
-                    "Sur ce Mac seulement : ~/Library/Application Support/Tension (même format que /var/lib/tension de tension.sh). Dossier « simulation » pour le mode simulation.",
+                    "Sur ce Mac seulement : ~/Library/Application Support/Tension (fichiers JSON). Dossier « simulation » pour le mode simulation.",
                     "Chaque série complète est archivée pour les statistiques ; une série abandonnée est archivée à part et n'est pas comptée.",
                 ])
             }

@@ -1,5 +1,5 @@
 // swift-tools-version:6.2
-// Tension : version graphique macOS de tension.sh 1.6.0 (automesure de la tension, « règle des 3 »).
+// Tension : application macOS d'automesure de la tension (« règle des 3 »).
 import PackageDescription
 
 let package = Package(

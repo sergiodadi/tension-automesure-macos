@@ -1,4 +1,4 @@
-// IdentiteVue.swift : nom, prénom, date de naissance (tension.sh -n). Au premier lancement (feuille) et dans Réglages.
+// IdentiteVue.swift : nom, prénom, date de naissance. Au premier lancement (feuille) et dans Réglages.
 import SwiftUI
 import TensionCore
 

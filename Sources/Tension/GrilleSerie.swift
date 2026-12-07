@@ -1,4 +1,4 @@
-// GrilleSerie.swift : grille 3 jours × matin/soir × 3 mesures (tension.sh -l), moyennes quand la série est complète.
+// GrilleSerie.swift : grille 3 jours × matin/soir × 3 mesures, moyennes quand la série est complète.
 import SwiftUI
 import TensionCore
 

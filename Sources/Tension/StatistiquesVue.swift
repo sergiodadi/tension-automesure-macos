@@ -1,4 +1,4 @@
-// StatistiquesVue.swift : fenêtre « Statistiques » (tension.sh -t) : séries complètes, évolution, par année,
+// StatistiquesVue.swift : fenêtre « Statistiques » : séries complètes, évolution, par année,
 // par mois, par série ; bouton PDF.
 import SwiftUI
 import Charts
@@ -186,7 +186,7 @@ private struct TableauGroupes: View {
     }
 }
 
-/// Tableau « Par série », avec l'écart de systolique avec la série précédente (comme tension.sh -t).
+/// Tableau « Par série », avec l'écart de systolique avec la série précédente.
 private struct TableauSeries: View {
     let st: Statistiques
 

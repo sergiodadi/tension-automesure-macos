@@ -1,4 +1,4 @@
-// FenetrePrincipale.swift : nom et âge, prochaine mesure, saisie, messages, grille de la série (tension.sh et -l).
+// FenetrePrincipale.swift : nom et âge, prochaine mesure, saisie, messages, grille de la série.
 import SwiftUI
 import AppKit
 import TensionCore

@@ -1,4 +1,4 @@
-// Stockage.swift : dossier de données au format de tension.py (/var/lib/tension).
+// Stockage.swift : dossier de données (JSON).
 //   identite.json, serie-en-cours.json, archives/serie-<début>-<etat>-<AAAAMMJJ-HHMMSS>.json,
 //   simulation/serie-en-cours.json, simulation/archives/…
 // Répertoires en 700, fichiers en 600, écriture atomique (fichier .tmp puis renommage).

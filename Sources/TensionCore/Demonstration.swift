@@ -24,13 +24,13 @@ public enum Demonstration {
         return serie
     }
 
-    /// Démonstration (tension.sh -d) : une série de 18 mesures commencée avant-hier.
+    /// Démonstration : une série de 18 mesures commencée avant-hier.
     public static func serie<G: RandomNumberGenerator>(aujourdhui: Jour, using g: inout G) -> Serie {
         let s = Int.random(in: 120...138, using: &g), d = Int.random(in: 74...88, using: &g)
         return serieInventee(debut: aujourdhui.ajoutant(jours: -2), baseSys: s, baseDia: d, using: &g)
     }
 
-    /// Démonstration complète (tension.sh -d -all) : environ une série par mois sur 18 mois (parfois deux, parfois
+    /// Démonstration complète : environ une série par mois sur 18 mois (parfois deux, parfois
     /// aucune), lente amélioration, puis une série commencée avant-hier. Triées par début.
     public static func complete<G: RandomNumberGenerator>(aujourdhui: Jour, using g: inout G) -> [Serie] {
         var series: [Serie] = []

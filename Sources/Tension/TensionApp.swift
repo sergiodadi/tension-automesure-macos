@@ -119,7 +119,7 @@ struct CommandesAide: View {
 enum APropos {
     @MainActor static func afficher() {
         let texte = "Automesure de la tension artérielle selon la règle des 3 (3 mesures matin et soir pendant 3 jours).\n"
-            + "Version macOS de tension.sh ; données gardées sur ce Mac.\n"
+            + "Données gardées sur ce Mac.\n"
             + "Ce relevé n'est pas un diagnostic : à montrer au médecin."
         let p = NSMutableParagraphStyle()
         p.alignment = .center

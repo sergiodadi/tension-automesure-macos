@@ -1,5 +1,5 @@
 #!/bin/bash
-# build-app.sh : compile Tension et installe ~/Applications/Tension.app (signature ad hoc, pas de sudo).
+# build-app.sh : compile Tension et installe /Applications/Tension.app (signature ad hoc, pas de sudo).
 # La version du bundle est celle de TensionCore (Tension.version dans Sources/TensionCore/Modele.swift).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,8 +21,7 @@ done
 iconutil -c icns "$IS" -o "$OUT/Contents/Resources/AppIcon.icns" && echo "icône : AppIcon.icns"
 codesign --force --sign - "$OUT"
 codesign --verify "$OUT" && echo "signature ad hoc OK"
-DEST="$HOME/Applications/Tension.app"
-mkdir -p "$HOME/Applications"
+DEST="/Applications/Tension.app"
 [ -d "$DEST" ] && rm -rf "$DEST"
 cp -R "$OUT" "$DEST"
 echo "installé : $DEST ($VERSION)"

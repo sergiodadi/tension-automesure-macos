@@ -67,8 +67,7 @@ Dans l'aperçu d'un rapport : Enregistrer sous (⌘S), Imprimer (⌘P).
 
 Tout reste **sur le Mac**, dans `~/Library/Application Support/Tension/` (dossier en 700, fichiers en 600) :
 `identite.json`, `serie-en-cours.json`, `archives/serie-<début>-<état>-<horodatage>.json`, et `simulation/`
-pour le mode simulation. Le format est celui de `tension.sh` (`/var/lib/tension`) : les fichiers peuvent être
-copiés d'un système à l'autre. Pas de réseau, pas de compte, pas de mail.
+pour le mode simulation (JSON lisible). Pas de réseau, pas de compte, pas de mail.
 
 ## Installation (depuis les sources)
 
@@ -79,7 +78,7 @@ Aucune dépendance externe.
 git clone https://github.com/sergiodadi/tension-automesure-macos.git
 cd tension-automesure-macos
 swift test                    # tests (règles, calculs, format, rapports PDF)
-scripts/build-app.sh          # construit et installe ~/Applications/Tension.app (signature ad hoc)
+scripts/build-app.sh          # construit et installe /Applications/Tension.app (signature ad hoc)
 ```
 
 L'application est signée « ad hoc » (sans compte développeur Apple) : au premier lancement d'une copie
@@ -89,7 +88,7 @@ téléchargée, macOS peut demander une confirmation (clic droit › Ouvrir).
 
 ```bash
 cp -R Tests/TensionCoreTests/exemples /tmp/essai-tension
-open ~/Applications/Tension.app --args --dossier /tmp/essai-tension --maintenant 2026-03-09T20:30
+open /Applications/Tension.app --args --dossier /tmp/essai-tension --maintenant 2026-03-09T20:30
 ```
 
 `--dossier` choisit un autre dossier de données, `--maintenant` fixe l'heure (format `AAAA-MM-JJTHH:MM`).

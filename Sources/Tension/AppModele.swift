@@ -27,7 +27,7 @@ final class AppModele {
     let dossierEssai: Bool
     /// Erreurs des arguments de lancement.
     let erreursArguments: [String]
-    /// Mode simulation (tension.sh -s) : dossier simulation/, sans contrôle des heures ni identité obligatoire.
+    /// Mode simulation : dossier simulation/, sans contrôle des heures ni identité obligatoire.
     /// Jamais conservé d'un lancement à l'autre.
     /// (Bascules désactivées pendant une demande de remise à zéro ; la remise à zéro vérifie de toute façon le mode.)
     var simulation = false { didSet { retour = nil; rafraichir() } }
@@ -43,7 +43,7 @@ final class AppModele {
     private(set) var identite: Identite?
     private(set) var serie: Serie?
     private(set) var preparation: Preparation?
-    /// Série du rapport PDF (derniere_complete de tension.py), nil s'il n'y en a pas.
+    /// Série du rapport PDF (série en cours complète, sinon dernière terminée), nil s'il n'y en a pas.
     private(set) var serieRapport: Serie?
     /// Statistiques des séries complètes (nil s'il n'y en a pas) ; erreur de lecture des archives.
     private(set) var statistiques: Statistiques?
@@ -182,14 +182,14 @@ final class AppModele {
 
     // MARK: démonstrations (rien n'est enregistré)
 
-    /// Démonstration (tension.sh -d) : 18 mesures inventées, rapport PDF.
+    /// Démonstration : 18 mesures inventées, rapport PDF.
     func demonstration() {
         let s = Demonstration.serie(aujourdhui: horloge.aujourdhui())
         rapport = Rapport(titre: "Démonstration (valeurs inventées)", nomFichier: RapportPDF.nomFichierSerie(s, mode: .demonstration),
                           donnees: RapportPDF.serie(s, identite: identite, mode: .demonstration, pied: pied))
     }
 
-    /// Démonstration complète (tension.sh -d -all) : 18 mois de séries inventées, statistiques puis dernière série.
+    /// Démonstration complète : 18 mois de séries inventées, statistiques puis dernière série.
     func demonstrationComplete() {
         let ss = Demonstration.complete(aujourdhui: horloge.aujourdhui())
         rapport = Rapport(titre: "Démonstration complète (\(ss.count) séries inventées)",
@@ -210,7 +210,7 @@ final class AppModele {
         demandeRAZ = DemandeRAZ(simulation: simulation, serie: s)
     }
 
-    /// Remise à zéro (tension.sh -r) confirmée : efface définitivement la série visée par la demande, seulement si
+    /// Remise à zéro confirmée : efface définitivement la série visée par la demande, seulement si
     /// c'est toujours la série en cours de ce mode (sinon rien n'est effacé).
     func remettreAZero(_ d: DemandeRAZ) {
         demandeRAZ = nil
