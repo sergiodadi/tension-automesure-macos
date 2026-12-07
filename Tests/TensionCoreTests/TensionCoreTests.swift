@@ -67,9 +67,8 @@ final class TensionCoreTests: XCTestCase {
         XCTAssertEqual(Formats.moisAnnee(MoisAnnee(annee: 2026, mois: 2)), "Février 2026")
         XCTAssertEqual(Formats.moisAnnee(MoisAnnee(annee: 2026, mois: 8)), "Août 2026")
         XCTAssertEqual(Formats.moisCourt(j("2026-02-09")), "02/26")
-        XCTAssertEqual(Formats.fenetre(.matin, .standard), "entre 07h00 et 08h59")
-        XCTAssertEqual(Formats.fenetre(.soir, .standard), "entre 19h00 et 21h59")
-        XCTAssertEqual(Formats.fenetre(Plage(6, 30, 8, 0)), "entre 06h30 et 07h59")
+        XCTAssertEqual(Formats.fenetre(.matin), "entre 07h00 et 08h59")
+        XCTAssertEqual(Formats.fenetre(.soir), "entre 19h00 et 21h59")
         XCTAssertEqual(Creneau(jour: 2, seance: .soir, n: 1).libelle, "jour 2, soir, mesure 1/3")
         XCTAssertEqual(Formats.age(0), "0 an")
         XCTAssertEqual(Formats.age(1), "1 an")
@@ -219,9 +218,10 @@ final class TensionCoreTests: XCTestCase {
 
     func testScenarioAccepte2030() throws {
         let st = Stockage(racine: try copieExemples())
-        guard case .enregistre(let e) = try Regles.enregistrer(st, heure: t("2026-03-09T20:30"), sys: "125", dia: "78", pouls: "66")
+        guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: t("2026-03-09T20:30"), sys: "125", dia: "78", pouls: "66")
         else { return XCTFail() }
         XCTAssertEqual(e.mesure.creneau, Creneau(jour: 1, seance: .soir, n: 3))
+        XCTAssertNil(e.plan.avertissement)
         XCTAssertTrue(e.archives.isEmpty)
         let s = try XCTUnwrap(st.lireSerie())
         XCTAssertEqual(s.mesures.count, 6)
@@ -232,18 +232,11 @@ final class TensionCoreTests: XCTestCase {
 
     func testScenarioTropTot() throws {
         let st = Stockage(racine: try copieExemples())
-        // Scénario du § 7 (18:59) : avec le contrôle de l'ordre (écart voulu), 18:59 est avant la mesure de 20:11.
-        guard case .refus(let r0) = try Regles.enregistrer(st, heure: t("2026-03-09T18:59"), sys: "125", dia: "78", pouls: "")
-        else { return XCTFail() }
-        XCTAssertEqual(r0.motif, .anterieure)
-        // Cas cohérent de « trop tôt » : séance du soir terminée, nouvelle mesure le même soir.
-        guard case .enregistre = try Regles.enregistrer(st, heure: t("2026-03-09T20:30"), sys: "125", dia: "78", pouls: "")
-        else { return XCTFail() }
         let avant = try Data(contentsOf: st.fichierSerie)
-        guard case .refus(let r) = try Regles.enregistrer(st, heure: t("2026-03-09T21:00"), sys: "125", dia: "78", pouls: "")
+        guard case .refus(let r) = try Regles.enregistrer(st, maintenant: t("2026-03-09T18:59"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
         XCTAssertEqual(r.motif, .tropTot)
-        XCTAssertEqual(r.messages[0], "Trop tôt : la prochaine mesure (jour 2, matin, mesure 1/3) se fait le 10/03 entre 07h00 et 08h59.")
+        XCTAssertEqual(r.messages[0], "Trop tôt : la prochaine mesure (jour 1, soir, mesure 3/3) se fait le 09/03 entre 19h00 et 21h59.")
         XCTAssertEqual(try Data(contentsOf: st.fichierSerie), avant)
         XCTAssertEqual(noms(st.dossierArchives).count, 3)
     }
@@ -251,13 +244,12 @@ final class TensionCoreTests: XCTestCase {
     func testScenarioSeanceManqueeLeSoir() throws {
         let st = Stockage(racine: try copieExemples())
         let avant = try Data(contentsOf: st.fichierSerie)
-        guard case .refus(let r) = try Regles.enregistrer(st, heure: t("2026-03-09T22:00"), sys: "125", dia: "78", pouls: "")
+        guard case .refus(let r) = try Regles.enregistrer(st, maintenant: t("2026-03-09T22:00"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
         XCTAssertEqual(r.motif, .seanceManquee)
-        // Pas d'archivage automatique (l'heure saisie peut être fausse) : rien n'a bougé.
+        // Écart voulu avec tension.py : pas d'archivage automatique, seulement après confirmation.
         XCTAssertEqual(try Data(contentsOf: st.fichierSerie), avant)
         XCTAssertEqual(noms(st.dossierArchives).count, 3)
-        // Abandon confirmé.
         let u = try Regles.abandonner(st, try XCTUnwrap(r.aAbandonner), maintenant: t("2026-03-09T22:00"))
         XCTAssertEqual(u.lastPathComponent, "serie-2026-03-09-abandonnee-20260309-220000.json")
         XCTAssertFalse(FileManager.default.fileExists(atPath: st.fichierSerie.path))
@@ -270,13 +262,13 @@ final class TensionCoreTests: XCTestCase {
         let st = Stockage(racine: try copieExemples())
         let avant = try Data(contentsOf: st.fichierSerie)
         // Saisie refusée (= annulée) : rien n'est archivé ni modifié.
-        guard case .saisieRefusee(let plan, _) = try Regles.enregistrer(st, heure: t("2026-03-10T07:30"), sys: "", dia: "", pouls: "")
+        guard case .saisieRefusee(let plan, _) = try Regles.enregistrer(st, maintenant: t("2026-03-10T07:30"), sys: "", dia: "", pouls: "")
         else { return XCTFail() }
         XCTAssertTrue(plan.messages.contains { $0.hasPrefix("Séance manquée : jour 1, soir, mesure 3/3 devait être faite le 09/03") })
         XCTAssertEqual(try Data(contentsOf: st.fichierSerie), avant)
         XCTAssertEqual(noms(st.dossierArchives).count, 3)
         // Saisie valide : archivage « abandonnee » puis nouvelle série avec cette mesure.
-        guard case .enregistre(let e) = try Regles.enregistrer(st, heure: t("2026-03-10T07:30"), sys: "131", dia: "84", pouls: "70")
+        guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: t("2026-03-10T07:30"), sys: "131", dia: "84", pouls: "70")
         else { return XCTFail() }
         XCTAssertEqual(e.archives.map(\.lastPathComponent), ["serie-2026-03-09-abandonnee-20260310-073000.json"])
         XCTAssertTrue(e.plan.nouvelleSerie)
@@ -289,87 +281,26 @@ final class TensionCoreTests: XCTestCase {
 
     func testScenarioSansSerieLeSoir() throws {
         let st = Stockage(racine: try copieExemples(sansSerie: true))
-        guard case .refus(let r) = try Regles.enregistrer(st, heure: t("2026-03-10T20:00"), sys: "125", dia: "78", pouls: "")
+        guard case .refus(let r) = try Regles.enregistrer(st, maintenant: t("2026-03-10T20:00"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
         XCTAssertEqual(r.motif, .pasLeMatin)
         XCTAssertEqual(r.messages[0], "La première mesure de la série doit être faite le matin, entre 07h00 et 08h59.")
         XCTAssertFalse(FileManager.default.fileExists(atPath: st.fichierSerie.path))
     }
 
-    /// Plus d'avertissement des 60 s : deux mesures à la même minute sont acceptées (heures notées sur papier).
-    func testScenarioSansAvertissement30s() throws {
+    func testScenarioAvertissement30s() throws {
         let st = Stockage(racine: try copieExemples())
-        guard case .enregistre(let e) = try Regles.enregistrer(st, heure: t("2026-03-09T20:12:00"), sys: "125", dia: "78", pouls: "")
+        guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: t("2026-03-09T20:12:00"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
+        XCTAssertEqual(e.plan.avertissement,
+                       "Attention : 30 s depuis la mesure précédente ; il est conseillé d'attendre 1 à 2 minutes.")
         XCTAssertEqual(e.mesure.creneau, Creneau(jour: 1, seance: .soir, n: 3))
         XCTAssertEqual(try st.lireSerie()?.mesures.count, 6)
     }
 
-    /// Mesures notées sur papier et saisies plus tard : seule compte l'heure de la mesure.
-    func testSaisieDifferee() throws {
-        let st = Stockage(racine: try copieExemples())
-        // Saisie le 10/03 à 10:00 de la mesure faite la veille à 20:15 : acceptée, datée de 20:15.
-        guard case .enregistre(let e) = try Regles.enregistrer(st, heure: t("2026-03-09T20:15"), maintenant: t("2026-03-10T10:00"),
-                                                              sys: "125", dia: "78", pouls: "")
-        else { return XCTFail() }
-        XCTAssertEqual(e.mesure.date.iso, "2026-03-09T20:15:00")
-        // Puis les 3 mesures du matin du 10/03, saisies à 10:00 : acceptées.
-        for (k, h) in ["07:20", "07:21", "07:21"].enumerated() {
-            guard case .enregistre(let m) = try Regles.enregistrer(st, heure: t("2026-03-10T\(h)"), maintenant: t("2026-03-10T10:00"),
-                                                                  sys: "130", dia: "80", pouls: "")
-            else { return XCTFail("mesure \(k)") }
-            XCTAssertEqual(m.mesure.creneau, Creneau(jour: 2, seance: .matin, n: k + 1))
-        }
-        XCTAssertEqual(try st.lireSerie()?.mesures.count, 9)
-    }
-
-    func testHeureFutureOuAnterieure() throws {
-        let st = Stockage(racine: try copieExemples())
-        let avant = try Data(contentsOf: st.fichierSerie)
-        guard case .refus(let r1) = try Regles.enregistrer(st, heure: t("2026-03-09T20:31"), maintenant: t("2026-03-09T20:30"),
-                                                          sys: "125", dia: "78", pouls: "")
-        else { return XCTFail() }
-        XCTAssertEqual(r1.motif, .futur)
-        guard case .refus(let r2) = try Regles.enregistrer(st, heure: t("2026-03-09T20:11"), maintenant: t("2026-03-09T20:30"),
-                                                          sys: "125", dia: "78", pouls: "")
-        else { return XCTFail() }
-        XCTAssertEqual(r2.motif, .anterieure)
-        XCTAssertEqual(r2.messages[0], "L'heure de la mesure (09/03 20:11) est avant la mesure précédente (09/03 20:11).")
-        XCTAssertEqual(try Data(contentsOf: st.fichierSerie), avant)
-        // Même minute que la précédente (20:11:30 → 20:11:30 ou plus) : acceptée.
-        guard case .enregistre = try Regles.enregistrer(st, heure: t("2026-03-09T20:11:30"), maintenant: t("2026-03-09T20:30"),
-                                                       sys: "125", dia: "78", pouls: "")
-        else { return XCTFail() }
-    }
-
-    func testCreneauxReglables() throws {
-        let st = Stockage(racine: try copieExemples(sansSerie: true))
-        XCTAssertEqual(try st.lireReglages(), Reglages())          // fichier absent : valeurs par défaut
-        let f = Fenetres(matin: Plage(6, 30, 8, 0), soir: Plage(18, 0, 23, 30))
-        XCTAssertTrue(f.fautes.isEmpty)
-        try st.ecrireReglages(Reglages(fenetres: f))
-        XCTAssertEqual(try st.lireReglages().fenetres, f)
-        let texte = String(decoding: try Data(contentsOf: st.fichierReglages), as: UTF8.self)
-        XCTAssertTrue(texte.contains("\"06:30\"") && texte.contains("\"23:30\""))
-        // 06:45 : matin avec les nouveaux créneaux (refusé avec les créneaux par défaut).
-        guard case .refus = try Regles.enregistrer(st, heure: t("2026-03-10T06:45"), sys: "125", dia: "78", pouls: "") else { return XCTFail() }
-        guard case .enregistre = try Regles.enregistrer(st, heure: t("2026-03-10T06:45"), fenetres: f, sys: "125", dia: "78", pouls: "")
-        else { return XCTFail() }
-        // 08:00 : fin exclue → trop tard pour le matin du jour 1 (séance manquée, mais c'est encore le matin ? non : 08:00 hors plage).
-        guard case .refus(let r) = try Regles.enregistrer(st, heure: t("2026-03-10T08:00"), fenetres: f, sys: "125", dia: "78", pouls: "")
-        else { return XCTFail() }
-        XCTAssertEqual(r.motif, .seanceManquee)
-        XCTAssertTrue(r.messages[0].hasSuffix("entre 06h30 et 07h59."))
-        // Contrôles des réglages
-        XCTAssertEqual(Fenetres(matin: Plage(9, 0, 7, 0), soir: Plage(19, 0, 22, 0)).fautes, ["matin : la fin doit être après le début"])
-        XCTAssertEqual(Fenetres(matin: Plage(7, 0, 12, 0), soir: Plage(11, 0, 22, 0)).fautes, ["le soir doit commencer après la fin du matin"])
-        XCTAssertTrue(Fenetres(matin: Plage(7, 0, 9, 0), soir: Plage(19, 0, 24, 0)).fautes.isEmpty)
-        XCTAssertTrue(Plage(19, 0, 24, 0).contient(t("2026-03-10T23:59")))
-    }
-
     func testSansSerieLeMatinNouvelleSerie() throws {
         let st = Stockage(racine: try copieExemples(sansSerie: true))
-        guard case .enregistre(let e) = try Regles.enregistrer(st, heure: t("2026-03-10T07:00"), sys: "125", dia: "78", pouls: "")
+        guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: t("2026-03-10T07:00"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
         XCTAssertEqual(e.plan.messages, ["Nouvelle série : jour 1 = 10/03/2026"])
         XCTAssertEqual(try st.lireSerie()?.debut, j("2026-03-10"))
@@ -382,18 +313,19 @@ final class TensionCoreTests: XCTestCase {
         XCTAssertEqual(st.dossier.lastPathComponent, "simulation")
         let now = t("2026-03-10T15:00")       // hors des fenêtres
         for k in 0..<18 {
-            guard case .enregistre(let e) = try Regles.enregistrer(st, heure: now, sys: "\(120 + k)", dia: "80", pouls: "")
+            guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: now, sys: "\(120 + k)", dia: "80", pouls: "")
             else { return XCTFail("mesure \(k + 1)") }
+            XCTAssertNil(e.plan.avertissement)
             XCTAssertEqual(e.complete, k == 17)
         }
         XCTAssertEqual(try st.lireSerie()?.simulation, true)
         XCTAssertEqual(try st.derniereComplete()?.mesures.count, 18)
         XCTAssertEqual(try st.seriesCompletes().count, 1)
-        guard case .saisieRefusee(let plan, _) = try Regles.enregistrer(st, heure: now, sys: "x", dia: "80", pouls: "")
+        guard case .saisieRefusee(let plan, _) = try Regles.enregistrer(st, maintenant: now, sys: "x", dia: "80", pouls: "")
         else { return XCTFail() }
         XCTAssertEqual(plan.aArchiver.map(\.etat), [.terminee])
         XCTAssertTrue(noms(st.dossierArchives).isEmpty)
-        guard case .enregistre(let e) = try Regles.enregistrer(st, heure: now, sys: "130", dia: "80", pouls: "")
+        guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: now, sys: "130", dia: "80", pouls: "")
         else { return XCTFail() }
         XCTAssertEqual(e.archives.map(\.lastPathComponent), ["serie-2026-03-10-terminee-20260310-150000.json"])
         XCTAssertEqual(try st.lireSerie()?.mesures.count, 1)
@@ -407,7 +339,7 @@ final class TensionCoreTests: XCTestCase {
     func testFormatEcrit() throws {
         let racine = try copieExemples()
         let st = Stockage(racine: racine)
-        _ = try Regles.enregistrer(st, heure: t("2026-03-09T20:30"), sys: "125", dia: "78", pouls: "")
+        _ = try Regles.enregistrer(st, maintenant: t("2026-03-09T20:30"), sys: "125", dia: "78", pouls: "")
         try st.ecrireIdentite(nom: "dupont", prenom: "jérôme", naissance: j("1958-03-21"), le: t("2026-03-09T20:31"))
         let brut = try Data(contentsOf: st.fichierSerie)
         let o = try XCTUnwrap(JSONSerialization.jsonObject(with: brut) as? [String: Any])

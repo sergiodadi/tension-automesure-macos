@@ -24,18 +24,24 @@ final class AppModele {
 
     private(set) var stockage: Stockage
     private(set) var identite: Identite?
-    private(set) var reglages = Reglages()
     private(set) var serie: Serie?
     private(set) var preparation: Preparation?
     /// Heure réelle (ou simulée par --maintenant) au dernier rafraîchissement.
     private(set) var maintenant: Instant
-    /// Heure de la mesure saisie : suit l'heure actuelle tant qu'elle n'a pas été modifiée.
-    private(set) var heureMesure: Instant
-    private(set) var heureSuitMaintenant = true
     var retour: Retour?
     var erreur: String?
-    /// Fiche d'identité demandée (premier lancement).
-    var demandeIdentite = false
+    /// Feuille affichée sur la fenêtre principale (conseils, identité).
+    var feuille: Feuille?
+    /// Identité à demander après les conseils du démarrage.
+    private var identiteApres = false
+
+    enum Feuille: String, Identifiable {
+        case conseils, identite
+        var id: String { rawValue }
+    }
+
+    /// Clé UserDefaults : afficher « Bien mesurer sa tension » au démarrage (vrai par défaut).
+    static let cleConseils = "conseilsAuDemarrage"
 
     init(arguments a: ArgumentsLancement) {
         racine = a.dossier ?? Stockage.racineParDefaut
@@ -43,15 +49,23 @@ final class AppModele {
         dossierEssai = a.dossier != nil
         erreursArguments = a.erreurs
         stockage = Stockage(racine: racine)
-        let now = horloge.maintenant()
-        maintenant = now
-        heureMesure = AppModele.alaMinute(now)
+        maintenant = horloge.maintenant()
         rafraichir()
-        demandeIdentite = !(identite?.complete ?? false)
+        UserDefaults.standard.register(defaults: [AppModele.cleConseils: true])
+        let conseils = UserDefaults.standard.bool(forKey: AppModele.cleConseils)
+        let identite = !(identite?.complete ?? false)
+        feuille = conseils ? .conseils : (identite ? .identite : nil)
+        identiteApres = conseils && identite
+    }
+
+    /// Feuille fermée : après les conseils du démarrage, la fiche d'identité si elle manque.
+    func feuilleFermee() {
+        guard identiteApres else { return }
+        identiteApres = false
+        if !(identite?.complete ?? false) { feuille = .identite }
     }
 
     var heureSimulee: Bool { horloge.simulee != nil }
-    var fenetres: Fenetres { reglages.fenetres }
 
     /// Nom, prénom et date de naissance obligatoires pour mesurer (hors simulation).
     var identiteManquante: Bool { !simulation && !(identite?.complete ?? false) }
@@ -68,16 +82,12 @@ final class AppModele {
         return nil
     }
 
-    static func alaMinute(_ t: Instant) -> Instant { t.ajoutant(secondes: -t.seconde) }
-
-    /// Relit les fichiers et recalcule la prochaine mesure pour l'heure de la mesure.
+    /// Relit les fichiers et recalcule la prochaine mesure pour l'heure actuelle.
     func rafraichir() {
         maintenant = horloge.maintenant()
-        if heureSuitMaintenant { heureMesure = AppModele.alaMinute(maintenant) }
         stockage = Stockage(racine: racine, simulation: simulation)
         identite = stockage.lireIdentite()
         do {
-            reglages = try stockage.lireReglages()
             serie = try stockage.lireSerie()
             erreur = nil
         } catch {
@@ -85,29 +95,16 @@ final class AppModele {
             erreur = message(error)
             return
         }
-        preparation = Regles.preparer(serie: serie, heure: heureMesure, maintenant: maintenant,
-                                      fenetres: fenetres, simulation: simulation)
+        preparation = Regles.preparer(serie: serie, maintenant: maintenant, simulation: simulation)
     }
 
-    /// Heure de la mesure modifiée par l'utilisateur (nil : revenir à l'heure actuelle).
-    func choisirHeure(_ t: Instant?) {
-        if let t {
-            heureMesure = AppModele.alaMinute(t)
-            heureSuitMaintenant = false
-        } else {
-            heureSuitMaintenant = true
-        }
-        rafraichir()
-    }
-
-    /// Enregistre la mesure saisie. Renvoie true si elle a été enregistrée (champs à vider).
+    /// Enregistre la mesure saisie, datée de l'heure actuelle. Renvoie true si elle a été enregistrée (champs à vider).
     func enregistrer(sys: String, dia: String, pouls: String) -> Bool {
         guard !identiteManquante else { return false }
         rafraichir()
         var ok = false
         do {
-            switch try Regles.enregistrer(stockage, heure: heureMesure, maintenant: maintenant, fenetres: fenetres,
-                                          sys: sys, dia: dia, pouls: pouls) {
+            switch try Regles.enregistrer(stockage, maintenant: maintenant, sys: sys, dia: dia, pouls: pouls) {
             case .refus(let r):
                 retour = Retour(ton: r.motif == .tropTot ? .attention : .erreur, lignes: r.messages)
             case .saisieRefusee(_, let f):
@@ -115,10 +112,6 @@ final class AppModele {
             case .enregistre(let e):
                 ok = true
                 retour = retourEnregistrement(e)
-                // Mesures recopiées d'un papier : la suivante est proposée une minute plus tard.
-                if !heureSuitMaintenant {
-                    heureMesure = min(heureMesure.ajoutant(secondes: 60), AppModele.alaMinute(maintenant))
-                }
             }
         } catch {
             retour = Retour(ton: .erreur, lignes: [message(error)])
@@ -133,7 +126,7 @@ final class AppModele {
         do {
             let u = try Regles.abandonner(stockage, s, maintenant: horloge.maintenant())
             retour = Retour(ton: .attention, lignes: ["Série du \(Formats.date(s.debut)) archivée comme abandonnée : \(u.lastPathComponent)",
-                                                      "La nouvelle série commencera par une mesure du matin, \(Formats.fenetre(.matin, fenetres))."])
+                                                      "La nouvelle série commencera par une mesure du matin, \(Formats.fenetre(.matin))."])
         } catch {
             retour = Retour(ton: .erreur, lignes: [message(error)])
         }
@@ -143,6 +136,7 @@ final class AppModele {
     private func retourEnregistrement(_ e: Enregistrement) -> Retour {
         let m = e.mesure
         var l = e.plan.messages
+        if let a = e.plan.avertissement { l.append(a) }
         l += e.archives.map { "Archivée : \($0.lastPathComponent)" }
         l.append("Enregistré : \(m.sys)/\(m.dia)" + (m.pouls.map { ", pouls \($0)" } ?? "")
                  + " (\(m.creneau.libelle), \(Formats.jourMoisHeure(m.date))).")
@@ -152,7 +146,7 @@ final class AppModele {
             l.append("Série terminée. Moyenne totale \(Formats.tension(t.sys, t.dia, separateur: "/")) : "
                      + "\(t.niveau.verdict) de 135/85. À montrer au médecin avec le relevé complet.")
         }
-        let attention = e.plan.aArchiver.contains { $0.etat == .abandonnee }
+        let attention = e.plan.avertissement != nil || e.plan.aArchiver.contains { $0.etat == .abandonnee }
         return Retour(ton: attention ? .attention : .succes, lignes: l, niveau: Niveau(sys: m.sys, dia: m.dia))
     }
 
@@ -171,31 +165,8 @@ final class AppModele {
         }
     }
 
-    /// Enregistre les créneaux ; renvoie les fautes, nil si enregistrés.
-    func enregistrerFenetres(_ f: Fenetres) -> FautesSaisie? {
-        if !f.fautes.isEmpty { return FautesSaisie(fautes: f.fautes) }
-        do {
-            var r = reglages
-            r.fenetres = f
-            try stockage.ecrireReglages(r)
-        } catch {
-            return FautesSaisie(fautes: [message(error)])
-        }
-        rafraichir()
-        return nil
-    }
-
     /// « Date de naissance : 21/03/1958 · Âge : 67 ans » (âge à aujourd'hui).
     var naissanceTexte: String { Formats.naissance(identite, le: maintenant.jour) }
 
     private func message(_ e: Error) -> String { (e as? LocalizedError)?.errorDescription ?? e.localizedDescription }
-}
-
-/// Conversion entre Instant (heure locale naïve) et Date pour les sélecteurs SwiftUI.
-extension Instant {
-    var date: Date {
-        Calendar.current.date(from: DateComponents(year: jour.annee, month: jour.mois, day: jour.jour,
-                                                   hour: heure, minute: minute, second: seconde)) ?? Date()
-    }
-    init(date: Date) { self = Instant.maintenant(date) }
 }

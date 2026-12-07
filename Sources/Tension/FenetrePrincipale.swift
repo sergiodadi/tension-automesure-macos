@@ -15,7 +15,6 @@ struct FenetrePrincipale: View {
             HStack(alignment: .top, spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        HeureMesure()
                         ProchaineMesure()
                         FormulaireMesure()
                         if let r = modele.retour { BlocRetour(retour: r) }
@@ -26,7 +25,7 @@ struct FenetrePrincipale: View {
                 Divider()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-                        GrilleSerie(serie: modele.serie, fenetres: modele.fenetres, prochain: prochainCreneau)
+                        GrilleSerie(serie: modele.serie, prochain: prochainCreneau)
                         Consignes()
                     }
                     .padding(20)
@@ -39,8 +38,13 @@ struct FenetrePrincipale: View {
             }
         }
         .frame(minWidth: 1180, minHeight: 640)
-        .sheet(isPresented: $modele.demandeIdentite) {
-            IdentiteVue(mode: .premierLancement).environment(modele).padding(24).frame(width: 480)
+        .sheet(item: $modele.feuille, onDismiss: { modele.feuilleFermee() }) { f in
+            switch f {
+            case .conseils:
+                ConseilsVue().environment(modele)
+            case .identite:
+                IdentiteVue(mode: .premierLancement).environment(modele).padding(24).frame(width: 480)
+            }
         }
         .alert("Arguments de lancement ignorés", isPresented: $alerteArguments) {
             Button("OK") {}
@@ -86,38 +90,15 @@ private struct EnTete: View {
                 Label(modele.identite == nil ? "Nom, prénom et date de naissance non renseignés"
                                              : "Date de naissance non renseignée", systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(Niveau.rouge.texte)
-                Button("Renseigner…") { modele.demandeIdentite = true }
+                Button("Renseigner…") { modele.feuille = .identite }
             }
             Spacer()
+            Button { modele.feuille = .conseils } label: { Label("Bien mesurer", systemImage: "heart.text.clipboard") }
+                .help("Conseils pour bien mesurer sa tension (⌘?)")
             Button { openSettings() } label: { Label("Identité", systemImage: "person.text.rectangle") }
                 .help("Nom, prénom, date de naissance (Réglages)")
         }
         .padding(.horizontal, 20).padding(.vertical, 12)
-    }
-}
-
-/// Heure à laquelle la mesure a été faite (préremplie avec l'heure actuelle ; à changer pour une mesure notée sur papier).
-private struct HeureMesure: View {
-    @Environment(AppModele.self) private var modele
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Text("Mesure faite le").font(.headline)
-                DatePicker("", selection: Binding(get: { modele.heureMesure.date },
-                                                  set: { modele.choisirHeure(Instant(date: $0)) }),
-                           displayedComponents: [.date, .hourAndMinute])
-                    .labelsHidden()
-                    .datePickerStyle(.field)
-                    .fixedSize()
-                Button("Maintenant") { modele.choisirHeure(nil) }
-                    .disabled(modele.heureSuitMaintenant)
-                    .help("Revenir à l'heure actuelle")
-                    .fixedSize()
-            }
-            Text(modele.heureSuitMaintenant ? "Heure actuelle. Pour une mesure notée sur papier, indiquer l'heure où elle a été faite."
-                                            : "Heure saisie : la mesure suivante sera proposée une minute plus tard.")
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        }
     }
 }
 
@@ -131,18 +112,19 @@ private struct ProchaineMesure: View {
             Text("Prochaine mesure").font(.title3.bold()).foregroundStyle(Color.titreSection)
             switch modele.preparation {
             case .pret(let p):
-                let (a, _) = p.serie.bornes(p.creneau, modele.fenetres)
+                let (a, _) = p.serie.bornes(p.creneau)
                 Text(p.creneau.libelle.prefix(1).uppercased() + p.creneau.libelle.dropFirst())
                     .font(.title2.weight(.semibold))
-                Text("\(Formats.jourSemaineLong(a.jour)), \(Formats.fenetre(p.creneau.seance, modele.fenetres))")
+                Text("\(Formats.jourSemaineLong(a.jour)), \(Formats.fenetre(p.creneau.seance))")
                     .foregroundStyle(.secondary)
                 if !p.aArchiver.isEmpty {
                     // Série complète ou séance manquée : l'archivage ne se fera qu'à l'enregistrement de la mesure.
                     Message(texte: (p.messages + ["L'archivage se fera à l'enregistrement de cette mesure."]).joined(separator: "\n"),
                             niveau: p.aArchiver.contains { $0.etat == .abandonnee } ? .jaune : .gris)
                 } else {
-                    ForEach(p.messages, id: \.self) { Text($0).font(.callout) }
+                        ForEach(p.messages, id: \.self) { Text($0).font(.callout) }
                 }
+                if let a = p.avertissement { Message(texte: a, niveau: .jaune) }
             case .refus(let r):
                 Message(texte: r.messages.joined(separator: "\n"), niveau: r.motif == .tropTot ? .jaune : .rouge)
                 if let s = modele.serieAAbandonner {
@@ -150,10 +132,10 @@ private struct ProchaineMesure: View {
                         .confirmationDialog("Archiver la série du \(Formats.date(s.debut)) comme abandonnée ?",
                                             isPresented: $confirmerAbandon, titleVisibility: .visible) {
                             Button("Archiver comme abandonnée", role: .destructive) { modele.abandonnerSerie() }
-                            Button("Annuler (corriger l'heure de la mesure)", role: .cancel) {}
+                            Button("Annuler", role: .cancel) {}
                         } message: {
                             Text("\(s.mesures.count) mesure(s). Une série abandonnée reste dans les archives mais ne compte pas "
-                                 + "dans les statistiques. Si l'heure de la mesure est fausse, annule et corrige-la.")
+                                 + "dans les statistiques. Une nouvelle série pourra commencer le matin.")
                         }
                 }
             case nil:
@@ -163,7 +145,7 @@ private struct ProchaineMesure: View {
     }
 }
 
-/// Heure de la mesure, champs systolique, diastolique, pouls et bouton Enregistrer.
+/// Champs systolique, diastolique, pouls et bouton Enregistrer.
 private struct FormulaireMesure: View {
     @Environment(AppModele.self) private var modele
     @State private var sys = ""
@@ -222,18 +204,21 @@ private struct FormulaireMesure: View {
     }
 }
 
-/// Consignes de la règle des 3 (HAS, SFHTA, Académie de médecine, Assurance maladie).
+/// Rappel de la règle des 3 (Assurance maladie) ; détail dans « Bien mesurer sa tension ».
 private struct Consignes: View {
+    @Environment(AppModele.self) private var modele
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Comment mesurer").font(.headline).foregroundStyle(Color.titreSection)
             Group {
-                Text("• Assis, au calme depuis 5 minutes, sans parler, l'avant-bras posé sur la table.")
+                Text("• Assis, au calme depuis 5 minutes, sans parler, le bras posé sur la table, brassard à hauteur du cœur.")
                 Text("• Matin : avant le petit-déjeuner et avant les médicaments. Soir : avant le coucher.")
-                Text("• 3 mesures de suite, espacées de 1 à 2 minutes ; 3 jours de suite.")
-                Text("• Noter chaque mesure (et son heure) ; la saisie peut se faire plus tard.")
+                Text("• 3 mesures espacées de 1 à 2 minutes, matin et soir, 3 jours de suite.")
+                Text("• Saisir chaque mesure juste après l'avoir prise : l'heure de la saisie est celle de la mesure.")
             }
             .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Button("Tous les conseils…") { modele.feuille = .conseils }
+                .buttonStyle(.link).font(.callout)
         }
     }
 }

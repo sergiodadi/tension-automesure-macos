@@ -4,7 +4,6 @@ import TensionCore
 
 struct GrilleSerie: View {
     let serie: Serie?
-    let fenetres: Fenetres
     /// Créneau de la prochaine mesure dans cette série (encadré).
     let prochain: Creneau?
 
@@ -32,7 +31,7 @@ struct GrilleSerie: View {
                         GridRow(alignment: .center) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(s == .matin ? "Matin" : "Soir").font(.headline)
-                                Text(Formats.fenetre(s, fenetres).replacingOccurrences(of: "entre ", with: ""))
+                                Text(Formats.fenetre(s).replacingOccurrences(of: "entre ", with: ""))
                                     .font(.caption2).foregroundStyle(.secondary)
                             }
                             .fixedSize()
@@ -54,7 +53,7 @@ struct GrilleSerie: View {
                 if serie.complete { TableauMoyennes(serie: serie) }
             } else {
                 Text("Aucune série en cours").font(.title3.bold()).foregroundStyle(Color.titreSection)
-                Text("La série commence par une mesure du matin, \(Formats.fenetre(.matin, fenetres)) ; puis 3 mesures matin et soir "
+                Text("La série commence par une mesure du matin, \(Formats.fenetre(.matin)) ; puis 3 mesures matin et soir "
                      + "pendant 3 jours (règle des 3). Une séance manquée fait recommencer la série.")
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }

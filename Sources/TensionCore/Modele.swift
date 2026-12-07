@@ -13,6 +13,14 @@ public enum Tension {
 
 public enum Seance: String, Codable, Sendable, CaseIterable {
     case matin, soir
+
+    /// Fenêtre horaire [début, fin[ en heures locales.
+    public var fenetre: (debut: Int, fin: Int) { self == .matin ? (7, 9) : (19, 22) }
+
+    /// Séance dont la fenêtre contient cette heure, ou nil.
+    public static func de(_ t: Instant) -> Seance? {
+        allCases.first { $0.fenetre.debut <= t.heure && t.heure < $0.fenetre.fin }
+    }
 }
 
 /// Un des 18 créneaux d'une série.
@@ -122,10 +130,10 @@ public struct Serie: Codable, Equatable, Sendable {
     public func date(jour j: Int) -> Jour { debut.ajoutant(jours: j - 1) }
 
     /// Fenêtre [a, b[ du créneau à sa date.
-    public func bornes(_ cr: Creneau, _ f: Fenetres) -> (debut: Instant, fin: Instant) {
+    public func bornes(_ cr: Creneau) -> (debut: Instant, fin: Instant) {
         let d = date(jour: cr.jour)
-        let p = f.plage(cr.seance)
-        return (Instant(jour: d, minutes: p.debut), Instant(jour: d, minutes: p.fin))
+        let (a, b) = cr.seance.fenetre
+        return (Instant(jour: d, heure: a)!, Instant(jour: d, heure: b)!)
     }
 
     /// Créneaux restants, dans l'ordre.

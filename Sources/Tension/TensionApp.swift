@@ -23,6 +23,10 @@ struct TensionApp: App {
         .defaultSize(width: 1180, height: 680)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .help) {
+                Button("Bien mesurer sa tension") { modele.feuille = .conseils }
+                    .keyboardShortcut("?", modifiers: .command)
+            }
         }
         Settings {
             ReglagesVue()
