@@ -14,6 +14,7 @@ Première version (SwiftUI).
 - Mode simulation, remise à zéro de la série en cours, démonstration et démonstration complète.
 - Fenêtre « Bien mesurer sa tension » (conseils de l'Assurance maladie) au premier lancement.
 - Tensiomètre facultatif (marque, modèle, bras ou poignet, côté des mesures), recopié dans chaque série et
-  imprimé sur les rapports.
+  imprimé sur les rapports ; choix parmi Omron, Microlife, Withings, Hartmann et Beurer et leurs modèles validés
+  (liste STRIDE BP publiée par ameli le 21/03/2025), ou « Autre » en saisie libre.
 - Valeurs en mmHg avec l'équivalent courant en centimètres de mercure (« 13/8 »).
 - Données locales en JSON (dossiers 700, fichiers 600, écriture atomique).

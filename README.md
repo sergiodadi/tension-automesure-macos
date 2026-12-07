@@ -51,7 +51,8 @@ Toutes les copies d'écran et les exemples utilisent des **données inventées**
 - Nom, prénom et date de naissance (Réglages, ⌘,) sont demandés au premier lancement : ils figurent sur les
   rapports et sont obligatoires pour mesurer.
 - **Tensiomètre** (facultatif, dans la même fiche) : marque, modèle, appareil de bras ou de poignet, côté des
-  mesures. Il figure sur les rapports ; chaque série garde l'appareil avec lequel elle a été faite.
+  mesures. Il figure sur les rapports ; chaque série garde l'appareil avec lequel elle a été faite. Menus des
+  marques courantes et de leurs modèles **validés** (liste STRIDE BP publiée par ameli, mars 2025), ou saisie libre.
 
 ## Menus et raccourcis
 

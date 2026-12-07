@@ -16,6 +16,9 @@ struct IdentiteVue: View {
     @State private var calendrier = false
     @State private var dateChoisie = Date()
     @State private var tm = Tensiometre()
+    /// « Autre… » choisi pour la marque ou le modèle : saisie libre.
+    @State private var marqueAutre = false
+    @State private var modeleAutre = false
     @State private var fautes: [String] = []
     @State private var enregistre = false
 
@@ -54,8 +57,26 @@ struct IdentiteVue: View {
             Divider()
             Text("Tensiomètre (facultatif)").font(.headline).foregroundStyle(Color.titreSection)
             Form {
-                TextField("Marque", text: $tm.marque, prompt: Text("par exemple OMRON"))
-                TextField("Modèle", text: $tm.modele)
+                Picker("Marque", selection: choixMarque) {
+                    Text("Non précisée").tag("")
+                    ForEach(Tensiometre.catalogue) { Text($0.nom).tag($0.nom) }
+                    Divider()
+                    Text("Autre…").tag(IdentiteVue.autre)
+                }
+                if marqueAutre {
+                    TextField("Autre marque", text: $tm.marque, prompt: Text("nom de la marque"))
+                    TextField("Modèle", text: $tm.modele)
+                } else if let mc = Tensiometre.marqueConnue(tm.marque) {
+                    Picker("Modèle", selection: choixModele) {
+                        Text("Non précisé").tag("")
+                        ForEach(mc.modeles) { Text($0.nom + ($0.emplacement == .poignet ? " (poignet)" : "")).tag($0.nom) }
+                        Divider()
+                        Text("Autre…").tag(IdentiteVue.autre)
+                    }
+                    if modeleAutre {
+                        TextField("Autre modèle", text: $tm.modele, prompt: Text("nom du modèle"))
+                    }
+                }
                 Picker("Appareil", selection: $tm.emplacement) {
                     Text("Non précisé").tag(Tensiometre.Emplacement?.none)
                     Text("Bras").tag(Tensiometre.Emplacement?.some(.bras))
@@ -74,7 +95,8 @@ struct IdentiteVue: View {
                 Text("L'Assurance maladie recommande plutôt un tensiomètre de bras (moins d'erreurs de position).")
                     .font(.caption).foregroundStyle(Niveau.jaune.texte).fixedSize(horizontal: false, vertical: true)
             }
-            Text("Toujours mesurer du même côté. Le tensiomètre figure sur les rapports ; chaque série garde le sien.")
+            Text("Toujours mesurer du même côté. Le tensiomètre figure sur les rapports ; chaque série garde le sien. "
+                 + "Modèles proposés : \(Tensiometre.source).")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if !fautes.isEmpty {
                 Message(texte: "Saisie refusée : " + fautes.joined(separator: " ; "), niveau: .rouge)
@@ -97,6 +119,27 @@ struct IdentiteVue: View {
         .onAppear(perform: charger)
     }
 
+    static let autre = "\u{1}autre"
+
+    private var choixMarque: Binding<String> {
+        Binding(get: { marqueAutre ? IdentiteVue.autre : tm.marque },
+                set: { v in
+                    marqueAutre = v == IdentiteVue.autre
+                    tm.marque = marqueAutre ? "" : v
+                    tm.modele = ""; modeleAutre = false
+                })
+    }
+
+    private var choixModele: Binding<String> {
+        Binding(get: { modeleAutre ? IdentiteVue.autre : tm.modele },
+                set: { v in
+                    modeleAutre = v == IdentiteVue.autre
+                    tm.modele = modeleAutre ? "" : v
+                    // Le modèle connu fixe l'appareil (bras ou poignet).
+                    if let m = Tensiometre.marqueConnue(tm.marque)?.modeles.first(where: { $0.nom == v }) { tm.emplacement = m.emplacement }
+                })
+    }
+
     private func enregistrer() {
         if identiteModifiee, let f = modele.enregistrerIdentite(nom: nom, prenom: prenom, naissance: naissance) {
             fautes = f.fautes; enregistre = false
@@ -113,7 +156,10 @@ struct IdentiteVue: View {
     private var modifie: Bool { identiteModifiee || tensiometreModifie }
 
     private var tensiometreModifie: Bool {
-        (tm.vide ? nil : tm.nettoye) != modele.tensiometre
+        let a = tm.vide ? nil : tm.nettoye, b = modele.tensiometre
+        guard var a, var b else { return (a == nil) != (b == nil) }
+        a.marque = a.marque.lowercased(); b.marque = b.marque.lowercased()     // « OMRON » = « Omron »
+        return a != b
     }
 
     /// Vrai si la saisie diffère de l'identité enregistrée (majuscules et espaces ignorés ; date comparée une fois lue,
@@ -142,6 +188,14 @@ struct IdentiteVue: View {
             dateChoisie = d
         }
         tm = modele.tensiometre ?? Tensiometre()
+        if let mc = Tensiometre.marqueConnue(tm.marque) {
+            tm.marque = mc.nom
+            marqueAutre = false
+            modeleAutre = !tm.modele.isEmpty && !mc.modeles.contains { $0.nom == tm.modele }
+        } else {
+            marqueAutre = !tm.marque.isEmpty
+            modeleAutre = false
+        }
         fautes = []; enregistre = false
     }
 }

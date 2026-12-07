@@ -479,4 +479,15 @@ final class TensionCoreTests: XCTestCase {
         let texte = try XCTUnwrap(PDFDocument(data: pdf)?.string).replacingOccurrences(of: "\u{00a0}", with: " ")
         XCTAssertTrue(texte.contains("Tensiomètre : OMRON M3 Comfort · appareil de bras · bras gauche"), texte)
     }
+
+    func testCatalogueTensiometres() {
+        XCTAssertEqual(Tensiometre.catalogue.map(\.nom), ["Omron", "Microlife", "Withings", "Hartmann", "Beurer"])
+        for m in Tensiometre.catalogue {
+            XCTAssertTrue((1...10).contains(m.modeles.count), m.nom)
+            XCTAssertEqual(Set(m.modeles.map(\.nom)).count, m.modeles.count, m.nom)
+        }
+        XCTAssertEqual(Tensiometre.marqueConnue(" omron ")?.nom, "Omron")
+        XCTAssertNil(Tensiometre.marqueConnue("Terraillon"))
+        XCTAssertEqual(Tensiometre.marqueConnue("Omron")?.modeles.first { $0.nom == "RS4" }?.emplacement, .poignet)
+    }
 }
