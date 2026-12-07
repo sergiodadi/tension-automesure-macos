@@ -36,6 +36,7 @@ struct AideVue: View {
             }
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .textSelection(.enabled)
         }
         .frame(minWidth: 620, minHeight: 520)
     }

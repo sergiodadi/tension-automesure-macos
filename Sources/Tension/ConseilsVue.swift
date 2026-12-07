@@ -68,6 +68,7 @@ struct ConseilsVue: View {
                     .font(.caption)
                 }
                 .padding(24)
+                .textSelection(.enabled)
             }
 
             Divider()

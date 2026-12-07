@@ -23,6 +23,7 @@ struct StatistiquesVue: View {
                     }
                     .padding(20)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
                 }
             } else if let e = modele.erreurStatistiques {
                 ContentUnavailableView("Lecture impossible", systemImage: "exclamationmark.triangle", description: Text(e))

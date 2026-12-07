@@ -55,6 +55,7 @@ struct ArchivesVue: View {
             }
             .padding(12)
         }
+        .textSelection(.enabled)
         .navigationTitle(modele.simulation ? "Archives (simulation)" : "Archives")
         .frame(minWidth: 680, minHeight: 360)
         .onAppear(perform: charger)
