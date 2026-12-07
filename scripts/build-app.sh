@@ -21,6 +21,8 @@ done
 iconutil -c icns "$IS" -o "$OUT/Contents/Resources/AppIcon.icns" && echo "icône : AppIcon.icns"
 codesign --force --sign - "$OUT"
 codesign --verify "$OUT" && echo "signature ad hoc OK"
+# --sans-installer : construit build/Tension.app sans toucher à /Applications (essais pendant que l'app installée tourne).
+if [ "${1:-}" = "--sans-installer" ]; then echo "construit : $OUT (non installé)"; exit 0; fi
 DEST="/Applications/Tension.app"
 [ -d "$DEST" ] && rm -rf "$DEST"
 cp -R "$OUT" "$DEST"

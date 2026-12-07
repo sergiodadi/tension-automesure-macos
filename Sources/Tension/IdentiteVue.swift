@@ -1,5 +1,6 @@
 // IdentiteVue.swift : nom, prénom, date de naissance. Au premier lancement (feuille) et dans Réglages.
 import SwiftUI
+import AppKit
 import TensionCore
 
 struct IdentiteVue: View {
@@ -57,6 +58,8 @@ struct IdentiteVue: View {
                 Spacer()
                 if mode == .premierLancement {
                     Button("Plus tard") { dismiss() }.keyboardShortcut(.cancelAction)
+                } else {
+                    Button("Fermer", action: fermer).keyboardShortcut(.cancelAction)
                 }
                 Button("Enregistrer") {
                     if let f = modele.enregistrerIdentite(nom: nom, prenom: prenom, naissance: naissance) {
@@ -67,9 +70,27 @@ struct IdentiteVue: View {
                     }
                 }
                 .keyboardShortcut(.defaultAction)
+                .disabled(!modifie)
             }
         }
         .onAppear(perform: charger)
+    }
+
+    /// Vrai si la saisie diffère de l'identité enregistrée (majuscules et espaces ignorés ; date comparée une fois lue,
+    /// quel que soit le séparateur).
+    private var modifie: Bool {
+        let i = modele.identite
+        let norme = { (t: String) in t.trimmingCharacters(in: .whitespaces).uppercased() }
+        if norme(nom) != (i?.nom ?? "").uppercased() || norme(prenom) != (i?.prenom ?? "").uppercased() { return true }
+        let t = naissance.trimmingCharacters(in: .whitespaces)
+        if t.isEmpty { return i?.naissance != nil }
+        if case .success(let j) = Formats.lireNaissance(t, aujourdhui: modele.maintenant.jour) { return j != i?.naissance }
+        return true      // date illisible : Enregistrer reste actif pour afficher la faute
+    }
+
+    /// Ferme la fenêtre Réglages.
+    private func fermer() {
+        NSApp.keyWindow?.performClose(nil)
     }
 
     private func charger() {
