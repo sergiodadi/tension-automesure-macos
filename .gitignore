@@ -1,0 +1,5 @@
+.build/
+*.app
+essai-fictif/
+DerivedData/
+.DS_Store

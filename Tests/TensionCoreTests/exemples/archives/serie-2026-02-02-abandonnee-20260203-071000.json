@@ -1,0 +1,44 @@
+{
+ "version": "1.6.0",
+ "debut": "2026-02-02",
+ "simulation": false,
+ "etat": "abandonnee",
+ "mesures": [
+  {
+   "jour": 1,
+   "seance": "matin",
+   "n": 1,
+   "date": "2026-02-02T07:10:00",
+   "sys": 142,
+   "dia": 88,
+   "pouls": 72
+  },
+  {
+   "jour": 1,
+   "seance": "matin",
+   "n": 2,
+   "date": "2026-02-02T07:11:30",
+   "sys": 138,
+   "dia": 86,
+   "pouls": 70
+  },
+  {
+   "jour": 1,
+   "seance": "matin",
+   "n": 3,
+   "date": "2026-02-02T07:13:00",
+   "sys": 136,
+   "dia": 85,
+   "pouls": null
+  },
+  {
+   "jour": 1,
+   "seance": "soir",
+   "n": 1,
+   "date": "2026-02-02T20:10:00",
+   "sys": 128,
+   "dia": 80,
+   "pouls": 68
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "version": "1.6.0",
+ "debut": "2026-02-09",
+ "simulation": false,
+ "etat": "terminee",
+ "mesures": [
+  {
+   "jour": 1,
+   "seance": "matin",
+   "n": 1,
+   "date": "2026-02-09T07:10:00",
+   "sys": 142,
+   "dia": 88,
+   "pouls": 72
+  },
+  {
+   "jour": 1,
+   "seance": "matin",
+   "n": 2,
+   "date": "2026-02-09T07:11:30",
+   "sys": 138,
+   "dia": 86,
+   "pouls": 70
+  },
+  {
+   "jour": 1,
+   "seance": "matin",
+   "n": 3,
+   "date": "2026-02-09T07:13:00",
+   "sys": 136,
+   "dia": 85,
+   "pouls": null
+  },
+  {
+   "jour": 1,
+   "seance": "soir",
+   "n": 1,
+   "date": "2026-02-09T20:10:00",
+   "sys": 128,
+   "dia": 80,
+   "pouls": 68
+  },
+  {
+   "jour": 1,
+   "seance": "soir",
+   "n": 2,
+   "date": "2026-02-09T20:11:30",
+   "sys": 126,
+   "dia": 79,
+   "pouls": 66
+  },
+  {
+   "jour": 1,
+   "seance": "soir",
+   "n": 3,
+   "date": "2026-02-09T20:13:00",
+   "sys": 125,
+   "dia": 78,
+   "pouls": 65
+  },
+  {
+   "jour": 2,
+   "seance": "matin",
+   "n": 1,
+   "date": "2026-02-10T07:10:00",
+   "sys": 134,
+   "dia": 84,
+   "pouls": 71
+  },
+  {
+   "jour": 2,
+   "seance": "matin",
+   "n": 2,
+   "date": "2026-02-10T07:11:30",
+   "sys": 131,
+   "dia": 83,
+   "pouls": 70
+  },
+  {
+   "jour": 2,
+   "seance": "matin",
+   "n": 3,
+   "date": "2026-02-10T07:13:00",
+   "sys": 130,
+   "dia": 82,
+   "pouls": 69
+  },
+  {
+   "jour": 2,
+   "seance": "soir",
+   "n": 1,
+   "date": "2026-02-10T20:10:00",
+   "sys": 124,
+   "dia": 77,
+   "pouls": 64
+  },
+  {
+   "jour": 2,
+   "seance": "soir",
+   "n": 2,
+   "date": "2026-02-10T20:11:30",
+   "sys": 122,
+   "dia": 76,
+   "pouls": 63
+  },
+  {
+   "jour": 2,
+   "seance": "soir",
+   "n": 3,
+   "date": "2026-02-10T20:13:00",
+   "sys": 121,
+   "dia": 76,
+   "pouls": 62
+  },
+  {
+   "jour": 3,
+   "seance": "matin",
+   "n": 1,
+   "date": "2026-02-11T07:10:00",
+   "sys": 137,
+   "dia": 87,
+   "pouls": 73
+  },
+  {
+   "jour": 3,
+   "seance": "matin",
+   "n": 2,
+   "date": "2026-02-11T07:11:30",
+   "sys": 135,
+   "dia": 85,
+   "pouls": 72
+  },
+  {
+   "jour": 3,
+   "seance": "matin",
+   "n": 3,
+   "date": "2026-02-11T07:13:00",
+   "sys": 133,
+   "dia": 84,
+   "pouls": 70
+  },
+  {
+   "jour": 3,
+   "seance": "soir",
+   "n": 1,
+   "date": "2026-02-11T20:10:00",
+   "sys": 127,
+   "dia": 79,
+   "pouls": 66
+  },
+  {
+   "jour": 3,
+   "seance": "soir",
+   "n": 2,
+   "date": "2026-02-11T20:11:30",
+   "sys": 125,
+   "dia": 78,
+   "pouls": 65
+  },
+  {
+   "jour": 3,
+   "seance": "soir",
+   "n": 3,
+   "date": "2026-02-11T20:13:00",
+   "sys": 124,
+   "dia": 77,
+   "pouls": 64
+  }
+ ]
+}
