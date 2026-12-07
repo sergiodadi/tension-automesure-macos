@@ -85,6 +85,8 @@ public struct Serie: Codable, Equatable, Sendable {
     public var simulation: Bool
     public var etat: Etat
     public var mesures: [Mesure]
+    /// Appareil utilisé pour cette série (absent si non renseigné ; clé omise dans le fichier).
+    public var tensiometre: Tensiometre?
 
     public init(debut: Jour, simulation: Bool = false) {
         self.version = Tension.version
@@ -94,7 +96,7 @@ public struct Serie: Codable, Equatable, Sendable {
         self.mesures = []
     }
 
-    enum CodingKeys: String, CodingKey { case version, debut, simulation, etat, mesures }
+    enum CodingKeys: String, CodingKey { case version, debut, simulation, etat, mesures, tensiometre }
 
     /// Lecture tolérante pour « version » et « simulation » (tension.py ne lit pas « version »).
     public init(from decoder: Decoder) throws {
@@ -104,6 +106,7 @@ public struct Serie: Codable, Equatable, Sendable {
         simulation = try c.decodeIfPresent(Bool.self, forKey: .simulation) ?? false
         etat = try c.decode(Etat.self, forKey: .etat)
         mesures = try c.decode([Mesure].self, forKey: .mesures)
+        tensiometre = try c.decodeIfPresent(Tensiometre.self, forKey: .tensiometre)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -113,6 +116,7 @@ public struct Serie: Codable, Equatable, Sendable {
         try c.encode(simulation, forKey: .simulation)
         try c.encode(etat, forKey: .etat)
         try c.encode(mesures, forKey: .mesures)
+        try c.encodeIfPresent(tensiometre, forKey: .tensiometre)
     }
 
     public var faits: Set<Creneau> { Set(mesures.map(\.creneau)) }

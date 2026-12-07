@@ -13,4 +13,7 @@ Première version (SwiftUI).
 - Archives : séries terminées et abandonnées, rapport de n'importe quelle série terminée.
 - Mode simulation, remise à zéro de la série en cours, démonstration et démonstration complète.
 - Fenêtre « Bien mesurer sa tension » (conseils de l'Assurance maladie) au premier lancement.
+- Tensiomètre facultatif (marque, modèle, bras ou poignet, côté des mesures), recopié dans chaque série et
+  imprimé sur les rapports.
+- Valeurs en mmHg avec l'équivalent courant en centimètres de mercure (« 13/8 »).
 - Données locales en JSON (dossiers 700, fichiers 600, écriture atomique).

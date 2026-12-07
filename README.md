@@ -50,6 +50,8 @@ Toutes les copies d'écran et les exemples utilisent des **données inventées**
   pour 130/80 mmHg : l'application rappelle cet équivalent (seuil 135/85 = 13,5/8,5).
 - Nom, prénom et date de naissance (Réglages, ⌘,) sont demandés au premier lancement : ils figurent sur les
   rapports et sont obligatoires pour mesurer.
+- **Tensiomètre** (facultatif, dans la même fiche) : marque, modèle, appareil de bras ou de poignet, côté des
+  mesures. Il figure sur les rapports ; chaque série garde l'appareil avec lequel elle a été faite.
 
 ## Menus et raccourcis
 
@@ -68,7 +70,7 @@ Dans l'aperçu d'un rapport : Enregistrer sous (⌘S), Imprimer (⌘P).
 ## Données
 
 Tout reste **sur le Mac**, dans `~/Library/Application Support/Tension/` (dossier en 700, fichiers en 600) :
-`identite.json`, `serie-en-cours.json`, `archives/serie-<début>-<état>-<horodatage>.json`, et `simulation/`
+`identite.json`, `tensiometre.json`, `serie-en-cours.json`, `archives/serie-<début>-<état>-<horodatage>.json`, et `simulation/`
 pour le mode simulation (JSON lisible). Pas de réseau, pas de compte, pas de mail.
 
 ## Installation (depuis les sources)

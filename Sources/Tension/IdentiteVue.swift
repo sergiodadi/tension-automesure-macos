@@ -1,4 +1,5 @@
-// IdentiteVue.swift : nom, prénom, date de naissance. Au premier lancement (feuille) et dans Réglages.
+// IdentiteVue.swift : nom, prénom, date de naissance, et tensiomètre (facultatif). Au premier lancement (feuille)
+// et dans Réglages.
 import SwiftUI
 import AppKit
 import TensionCore
@@ -14,6 +15,7 @@ struct IdentiteVue: View {
     @State private var naissance = ""
     @State private var calendrier = false
     @State private var dateChoisie = Date()
+    @State private var tm = Tensiometre()
     @State private var fautes: [String] = []
     @State private var enregistre = false
 
@@ -22,7 +24,7 @@ struct IdentiteVue: View {
             Text("Personne mesurée").font(.title2.bold()).foregroundStyle(Color.titreSection)
             if mode == .premierLancement {
                 Text("Le nom, le prénom et la date de naissance figurent sur les rapports. Ils sont obligatoires pour "
-                     + "enregistrer des mesures et restent sur ce Mac.")
+                     + "enregistrer des mesures et restent sur ce Mac. Le tensiomètre est facultatif.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Form {
@@ -49,10 +51,36 @@ struct IdentiteVue: View {
             }
             .formStyle(.columns)
             Text("Enregistrés en majuscules. Date : JJ/MM/AAAA (ou avec - ou .).").font(.caption).foregroundStyle(.secondary)
+            Divider()
+            Text("Tensiomètre (facultatif)").font(.headline).foregroundStyle(Color.titreSection)
+            Form {
+                TextField("Marque", text: $tm.marque, prompt: Text("par exemple OMRON"))
+                TextField("Modèle", text: $tm.modele)
+                Picker("Appareil", selection: $tm.emplacement) {
+                    Text("Non précisé").tag(Tensiometre.Emplacement?.none)
+                    Text("Bras").tag(Tensiometre.Emplacement?.some(.bras))
+                    Text("Poignet").tag(Tensiometre.Emplacement?.some(.poignet))
+                }
+                .pickerStyle(.segmented)
+                Picker("Côté des mesures", selection: $tm.cote) {
+                    Text("Non précisé").tag(Tensiometre.Cote?.none)
+                    Text("Gauche").tag(Tensiometre.Cote?.some(.gauche))
+                    Text("Droit").tag(Tensiometre.Cote?.some(.droit))
+                }
+                .pickerStyle(.segmented)
+            }
+            .formStyle(.columns)
+            if tm.emplacement == .poignet {
+                Text("L'Assurance maladie recommande plutôt un tensiomètre de bras (moins d'erreurs de position).")
+                    .font(.caption).foregroundStyle(Niveau.jaune.texte).fixedSize(horizontal: false, vertical: true)
+            }
+            Text("Toujours mesurer du même côté. Le tensiomètre figure sur les rapports ; chaque série garde le sien.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if !fautes.isEmpty {
                 Message(texte: "Saisie refusée : " + fautes.joined(separator: " ; "), niveau: .rouge)
             } else if enregistre {
-                Message(texte: "Enregistré : \(modele.identite?.nomAffiche ?? "") · \(modele.naissanceTexte)", niveau: .vert)
+                Message(texte: "Enregistré : \(modele.identite?.nomAffiche ?? "") · \(modele.naissanceTexte)"
+                        + (modele.tensiometre.map { "\nTensiomètre : \($0.libelle)" } ?? ""), niveau: .vert)
             }
             HStack {
                 Spacer()
@@ -61,14 +89,7 @@ struct IdentiteVue: View {
                 } else {
                     Button("Fermer", action: fermer).keyboardShortcut(.cancelAction)
                 }
-                Button("Enregistrer") {
-                    if let f = modele.enregistrerIdentite(nom: nom, prenom: prenom, naissance: naissance) {
-                        fautes = f.fautes; enregistre = false
-                    } else {
-                        fautes = []; enregistre = true
-                        if mode == .premierLancement { dismiss() }
-                    }
-                }
+                Button("Enregistrer", action: enregistrer)
                 .keyboardShortcut(.defaultAction)
                 .disabled(!modifie)
             }
@@ -76,9 +97,28 @@ struct IdentiteVue: View {
         .onAppear(perform: charger)
     }
 
+    private func enregistrer() {
+        if identiteModifiee, let f = modele.enregistrerIdentite(nom: nom, prenom: prenom, naissance: naissance) {
+            fautes = f.fautes; enregistre = false
+            return
+        }
+        if tensiometreModifie, let e = modele.enregistrerTensiometre(tm) {
+            fautes = [e]; enregistre = false
+            return
+        }
+        fautes = []; enregistre = true
+        if mode == .premierLancement && (modele.identite?.complete ?? false) { dismiss() }
+    }
+
+    private var modifie: Bool { identiteModifiee || tensiometreModifie }
+
+    private var tensiometreModifie: Bool {
+        (tm.vide ? nil : tm.nettoye) != modele.tensiometre
+    }
+
     /// Vrai si la saisie diffère de l'identité enregistrée (majuscules et espaces ignorés ; date comparée une fois lue,
     /// quel que soit le séparateur).
-    private var modifie: Bool {
+    private var identiteModifiee: Bool {
         let i = modele.identite
         let norme = { (t: String) in t.trimmingCharacters(in: .whitespaces).uppercased() }
         if norme(nom) != (i?.nom ?? "").uppercased() || norme(prenom) != (i?.prenom ?? "").uppercased() { return true }
@@ -101,6 +141,7 @@ struct IdentiteVue: View {
         if let n = i?.naissance, let d = Calendar.current.date(from: DateComponents(year: n.annee, month: n.mois, day: n.jour)) {
             dateChoisie = d
         }
+        tm = modele.tensiometre ?? Tensiometre()
         fautes = []; enregistre = false
     }
 }

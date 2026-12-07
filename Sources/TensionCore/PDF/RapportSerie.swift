@@ -65,7 +65,8 @@ public enum RapportPDF {
                    "Du \(Formats.date(s.debut)) au \(Formats.date(fin)) · règle des 3 : 3 mesures matin et soir pendant "
                    + "3 jours · \(t.n)/\(Tension.mesuresParSerie) mesures")
         mp.espace(8)
-        mp.encadreNom(nomAffiche(identite), naissance: Formats.naissance(identite, le: s.debut))
+        mp.encadreNom(nomAffiche(identite), naissance: Formats.naissance(identite, le: s.debut),
+                      tensiometre: s.tensiometre?.libelle ?? "")
         mp.espace(8)
         if mode == .demonstration {
             let c = Palette.texte(.jaune)

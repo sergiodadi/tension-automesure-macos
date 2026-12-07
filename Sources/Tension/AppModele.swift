@@ -41,6 +41,8 @@ final class AppModele {
 
     private(set) var stockage: Stockage
     private(set) var identite: Identite?
+    /// Tensiomètre renseigné (facultatif).
+    private(set) var tensiometre: Tensiometre?
     private(set) var serie: Serie?
     private(set) var preparation: Preparation?
     /// Série du rapport PDF (série en cours complète, sinon dernière terminée), nil s'il n'y en a pas.
@@ -111,6 +113,7 @@ final class AppModele {
         maintenant = horloge.maintenant()
         stockage = Stockage(racine: racine, simulation: simulation)
         identite = stockage.lireIdentite()
+        tensiometre = stockage.lireTensiometre()
         do {
             serie = try stockage.lireSerie()
             erreur = nil
@@ -322,6 +325,27 @@ final class AppModele {
             rafraichir()
             return nil
         }
+    }
+
+    /// Enregistre le tensiomètre et le recopie dans les séries en cours (vraie et simulation) ; les séries archivées
+    /// gardent le leur. Renvoie une erreur, nil si enregistré.
+    func enregistrerTensiometre(_ t: Tensiometre) -> String? {
+        do {
+            try stockage.ecrireTensiometre(t)
+            let nouveau = stockage.lireTensiometre()
+            for sim in [false, true] {
+                let st = Stockage(racine: racine, simulation: sim)
+                if var s = try st.lireSerie() {
+                    s.tensiometre = nouveau
+                    try st.ecrireSerie(s)
+                }
+            }
+        } catch {
+            rafraichir()
+            return message(error)
+        }
+        rafraichir()
+        return nil
     }
 
     /// « Date de naissance : 21/03/1958 · Âge : 67 ans » (âge à aujourd'hui).

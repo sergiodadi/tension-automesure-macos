@@ -32,7 +32,9 @@ extension RapportPDF {
                    "\(n) série(s) complète(s) de 18 mesures · \(g.n) mesures · du \(Formats.date(premiere.debut)) "
                    + "au \(Formats.date(derniere.serie.debut))")
         mp.espace(8)
-        mp.encadreNom(nomAffiche(identite), naissance: Formats.naissance(identite, le: aujourdhui))
+        // Tensiomètre de la dernière série.
+        mp.encadreNom(nomAffiche(identite), naissance: Formats.naissance(identite, le: aujourdhui),
+                      tensiometre: derniere.serie.tensiometre?.libelle ?? "")
         mp.espace(8)
         if mode == .demonstration {
             let c = Palette.texte(.jaune)

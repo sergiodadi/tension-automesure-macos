@@ -285,9 +285,12 @@ public final class MiseEnPage {
     }
 
     /// Encadré du nom : « Nom : NOM PRÉNOM » 13 pt gras, puis la date de naissance et l'âge 10 pt.
-    public func encadreNom(_ nom: String, naissance: String) {
+    public func encadreNom(_ nom: String, naissance: String, tensiometre: String = "") {
         var ls = [LigneEncadre([Morceau("Nom : \(nom)", gras: true, taille: 13, couleur: Palette.nomBord)], interligne: 17)]
         if !naissance.isEmpty { ls.append(LigneEncadre([Morceau(naissance, taille: 10, couleur: Palette.nomBord)], interligne: 13)) }
+        if !tensiometre.isEmpty {
+            ls.append(LigneEncadre([Morceau("Tensiomètre : \(tensiometre)", taille: 10, couleur: Palette.nomBord)], interligne: 13))
+        }
         encadre(ls, fond: Palette.nomFond, bord: Palette.nomBord, marge: 6)
     }
 

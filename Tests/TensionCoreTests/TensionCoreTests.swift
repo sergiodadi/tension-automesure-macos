@@ -1,6 +1,7 @@
 // Tests de l'étape 1 : données FICTIVES uniquement (exemples/ de la spécification, DUPONT JEAN).
 // Résultats attendus : spécification § 7 (vérifiés avec tension.py 1.6.0).
 import XCTest
+import PDFKit
 import Foundation
 @testable import TensionCore
 
@@ -441,5 +442,41 @@ final class TensionCoreTests: XCTestCase {
         let st2 = Stockage(racine: try copieExemples(sansSerie: true))
         guard case .enregistre = try Regles.enregistrer(st2, maintenant: t("2026-03-10T06:15"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
+    }
+
+    /// Tensiomètre facultatif : fichier à part (600), recopié dans chaque nouvelle série, absent du JSON sinon.
+    func testTensiometre() throws {
+        let st = Stockage(racine: try copieExemples(sansSerie: true))
+        XCTAssertNil(st.lireTensiometre())
+        // Série commencée sans tensiomètre : pas de clé « tensiometre ».
+        guard case .enregistre = try Regles.enregistrer(st, maintenant: t("2026-03-10T07:00"), sys: "125", dia: "78", pouls: "")
+        else { return XCTFail() }
+        XCTAssertFalse(String(decoding: try Data(contentsOf: st.fichierSerie), as: UTF8.self).contains("tensiometre"))
+        // Renseigné ensuite : recopié dans la série en cours à la mesure suivante.
+        let tm = Tensiometre(marque: " OMRON ", modele: "M3 Comfort", emplacement: .bras, cote: .gauche)
+        XCTAssertEqual(tm.libelle, "OMRON M3 Comfort · appareil de bras · bras gauche")
+        try st.ecrireTensiometre(tm)
+        let attrs = try FileManager.default.attributesOfItem(atPath: st.fichierTensiometre.path)
+        XCTAssertEqual((attrs[.posixPermissions] as? NSNumber)?.intValue, 0o600)
+        XCTAssertEqual(st.lireTensiometre()?.marque, "OMRON")
+        guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: t("2026-03-10T07:02"), sys: "126", dia: "79", pouls: "")
+        else { return XCTFail() }
+        XCTAssertEqual(e.serie.tensiometre, tm.nettoye)
+        XCTAssertEqual(try st.lireSerie()?.tensiometre?.modele, "M3 Comfort")
+        // Changement d'appareil : la série en cours garde le sien (mis à jour seulement par l'application).
+        try st.ecrireTensiometre(Tensiometre(marque: "Withings", emplacement: .poignet, cote: .droit))
+        XCTAssertEqual(st.lireTensiometre()?.libelle, "Withings · appareil de poignet · poignet droit")
+        guard case .enregistre(let e2) = try Regles.enregistrer(st, maintenant: t("2026-03-10T07:04"), sys: "126", dia: "79", pouls: "")
+        else { return XCTFail() }
+        XCTAssertEqual(e2.serie.tensiometre?.marque, "OMRON")
+        // Effacé : fichier supprimé.
+        try st.ecrireTensiometre(Tensiometre())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: st.fichierTensiometre.path))
+        // PDF : ligne sous le nom.
+        var s = try XCTUnwrap(st.lireSerie())
+        s.tensiometre = tm
+        let pdf = RapportPDF.serie(s, identite: st.lireIdentite(), pied: PiedDePage(machine: "essai", le: t("2026-03-10T08:00")))
+        let texte = try XCTUnwrap(PDFDocument(data: pdf)?.string).replacingOccurrences(of: "\u{00a0}", with: " ")
+        XCTAssertTrue(texte.contains("Tensiomètre : OMRON M3 Comfort · appareil de bras · bras gauche"), texte)
     }
 }

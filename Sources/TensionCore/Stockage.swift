@@ -32,6 +32,8 @@ public final class Stockage: @unchecked Sendable {
     public var fichierSerie: URL { dossier.appendingPathComponent("serie-en-cours.json") }
     public var dossierArchives: URL { dossier.appendingPathComponent("archives", isDirectory: true) }
     public var fichierIdentite: URL { racine.appendingPathComponent("identite.json") }
+    /// Tensiomètre (facultatif) ; toujours à la racine, même en simulation.
+    public var fichierTensiometre: URL { racine.appendingPathComponent("tensiometre.json") }
 
     /// ~/Library/Application Support/Tension
     public static var racineParDefaut: URL {
@@ -191,6 +193,28 @@ public final class Stockage: @unchecked Sendable {
         if let s = try lireSerie() { return s.complete ? s : nil }
         guard let nom = nomsArchives().last(where: { $0.contains("-terminee-") }) else { return nil }
         return try decoder(Serie.self, dossierArchives.appendingPathComponent(nom))
+    }
+
+    // MARK: tensiomètre
+
+    /// Tensiomètre renseigné, ou nil (fichier absent, illisible ou vide).
+    public func lireTensiometre() -> Tensiometre? {
+        guard let t = try? decoder(Tensiometre.self, fichierTensiometre), !t.vide else { return nil }
+        return t.nettoye
+    }
+
+    /// Enregistre le tensiomètre (supprime le fichier s'il est vide).
+    public func ecrireTensiometre(_ t: Tensiometre) throws {
+        if t.vide {
+            if FileManager.default.fileExists(atPath: fichierTensiometre.path) {
+                do { try FileManager.default.removeItem(at: fichierTensiometre) } catch {
+                    throw ErreurStockage.ecriture(fichierTensiometre.lastPathComponent, error.localizedDescription)
+                }
+            }
+            return
+        }
+        try preparer()
+        try Stockage.ecrireAtomique(t.nettoye, fichierTensiometre)
     }
 
     // MARK: identité

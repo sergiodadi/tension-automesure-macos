@@ -180,6 +180,8 @@ public enum Regles {
             var archives: [URL] = []
             for a in plan.aArchiver { archives.append(try st.archiver(a.serie, etat: a.etat, le: now)) }
             var serie = plan.serie
+            // Tensiomètre recopié dans la série (nouvelle série, ou série commencée avant qu'il soit renseigné).
+            if plan.nouvelleSerie || serie.tensiometre == nil { serie.tensiometre = st.lireTensiometre() }
             let m = Mesure(creneau: plan.creneau, date: now, sys: saisie.sys, dia: saisie.dia, pouls: saisie.pouls)
             serie.mesures.append(m)
             try st.ecrireSerie(serie)
