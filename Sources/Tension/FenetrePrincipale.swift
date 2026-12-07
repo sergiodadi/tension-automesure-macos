@@ -99,6 +99,8 @@ private struct EnTete: View {
             } label: { Label("Rapport PDF", systemImage: "doc.richtext") }
                 .disabled(modele.rapportIndisponible != nil)
                 .help(modele.rapportIndisponible ?? "Rapport PDF de la série : aperçu, enregistrement, impression (⌘R)")
+            Button { openWindow(id: "statistiques") } label: { Label("Statistiques", systemImage: "chart.xyaxis.line") }
+                .help("Statistiques des séries complètes (⌘T)")
             Button { modele.feuille = .conseils } label: { Label("Bien mesurer", systemImage: "heart.text.clipboard") }
                 .help("Conseils pour bien mesurer sa tension (⌘?)")
             Button { openSettings() } label: { Label("Identité", systemImage: "person.text.rectangle") }

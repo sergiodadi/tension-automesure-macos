@@ -36,6 +36,9 @@ final class AppModele {
     private(set) var preparation: Preparation?
     /// Série du rapport PDF (derniere_complete de tension.py), nil s'il n'y en a pas.
     private(set) var serieRapport: Serie?
+    /// Statistiques des séries complètes (nil s'il n'y en a pas) ; erreur de lecture des archives.
+    private(set) var statistiques: Statistiques?
+    private(set) var erreurStatistiques: String?
     /// Dernier rapport produit (fenêtre « Rapport »).
     var rapport: Rapport?
     /// Heure réelle (ou simulée par --maintenant) au dernier rafraîchissement.
@@ -103,6 +106,14 @@ final class AppModele {
             serie = try stockage.lireSerie()
             erreur = nil
             serieRapport = try? stockage.derniereComplete()
+            do {
+                let ss = try stockage.seriesCompletes()
+                statistiques = ss.isEmpty ? nil : Statistiques(ss)
+                erreurStatistiques = nil
+            } catch {
+                statistiques = nil
+                erreurStatistiques = message(error)
+            }
         } catch {
             serie = nil; preparation = nil
             erreur = message(error)
@@ -131,6 +142,28 @@ final class AppModele {
         rapport = Rapport(titre: "Série du \(Formats.date(s.debut))\(simulation ? " (simulation)" : "")",
                           nomFichier: RapportPDF.nomFichierSerie(s, mode: mode),
                           donnees: RapportPDF.serie(s, identite: identite, mode: mode, pied: pied))
+        return true
+    }
+
+    /// Pourquoi le PDF des statistiques n'est pas disponible (nil s'il l'est).
+    var statistiquesIndisponibles: String? {
+        if let e = erreurStatistiques { return e }
+        if statistiques == nil { return "Aucune série complète : les statistiques portent sur les séries de 18 mesures." }
+        if identiteManquante { return "Nom, prénom et date de naissance nécessaires pour le rapport (Réglages)." }
+        return nil
+    }
+
+    /// Produit le PDF des statistiques (âge à aujourd'hui).
+    @discardableResult
+    func preparerRapportStatistiques() -> Bool {
+        rafraichir()
+        guard statistiquesIndisponibles == nil, let st = statistiques else { return false }
+        let mode: ModeRapport = simulation ? .simulation : .normal
+        let now = horloge.maintenant()
+        rapport = Rapport(titre: "Statistiques\(simulation ? " (simulation)" : "")",
+                          nomFichier: RapportPDF.nomFichierStatistiques(le: now.jour, mode: mode),
+                          donnees: RapportPDF.statistiques(st.series, identite: identite, mode: mode,
+                                                           pied: PiedDePage(machine: PiedDePage.machineLocale, le: now)))
         return true
     }
 

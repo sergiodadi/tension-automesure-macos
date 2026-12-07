@@ -29,6 +29,12 @@ struct TensionApp: App {
                     .keyboardShortcut("?", modifiers: .command)
             }
         }
+        Window("Statistiques", id: "statistiques") {
+            StatistiquesVue()
+                .environment(modele)
+                .environment(\.locale, Locale(identifier: "fr_FR"))
+        }
+        .defaultSize(width: 860, height: 820)
         Window("Rapport PDF", id: "rapport") {
             RapportVue()
                 .environment(modele)
@@ -54,5 +60,12 @@ struct CommandeRapport: View {
         }
         .keyboardShortcut("r")
         .disabled(modele.rapportIndisponible != nil)
+        Button("Statistiques") { openWindow(id: "statistiques") }
+            .keyboardShortcut("t")
+        Button("PDF des statistiques…") {
+            if modele.preparerRapportStatistiques() { openWindow(id: "rapport") }
+        }
+        .keyboardShortcut("t", modifiers: [.command, .shift])
+        .disabled(modele.statistiquesIndisponibles != nil)
     }
 }
