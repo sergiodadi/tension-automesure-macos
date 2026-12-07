@@ -40,7 +40,7 @@ struct FenetrePrincipale: View {
         }
         .frame(minWidth: 1180, minHeight: 640)
         .textSelection(.enabled)            // textes sélectionnables et copiables (⌘C)
-        .navigationTitle(modele.simulation ? "Tension — SIMULATION" : "Tension")
+        .navigationTitle("Tension \(Tension.version)" + (modele.simulation ? " — SIMULATION" : ""))
         .alert(modele.demandeRAZ.map(titreRAZ) ?? "", isPresented: Binding(get: { modele.demandeRAZ != nil },
                                                                            set: { if !$0 { modele.demandeRAZ = nil } }),
                presenting: modele.demandeRAZ) { d in
