@@ -112,6 +112,8 @@ final class RapportTests: XCTestCase {
             series.append(s)
             debut = debut.ajoutant(jours: 30)
         }
+        // Exemple public (docs/exemple-statistiques.pdf) : mode normal, données inventées.
+        _ = try texte(RapportPDF.statistiques(series, identite: identite, pied: pied), "exemple-statistiques.pdf")
         let (t, doc) = try texte(RapportPDF.statistiques(series, identite: identite, mode: .demonstration, pied: pied,
                                                          puisSerie: series.last), "stats-long.pdf")
         XCTAssertEqual(doc.pageCount, 3)
