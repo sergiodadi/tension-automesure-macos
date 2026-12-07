@@ -3,6 +3,14 @@ import SwiftUI
 import TensionCore
 
 /// Message affiché après une action (enregistrement, refus…).
+/// Rapport PDF prêt à afficher, enregistrer ou imprimer.
+struct Rapport: Identifiable {
+    let id = UUID()
+    let titre: String
+    let nomFichier: String
+    let donnees: Data
+}
+
 struct Retour: Equatable {
     enum Ton { case succes, info, attention, erreur }
     var ton: Ton
@@ -26,6 +34,10 @@ final class AppModele {
     private(set) var identite: Identite?
     private(set) var serie: Serie?
     private(set) var preparation: Preparation?
+    /// Série du rapport PDF (derniere_complete de tension.py), nil s'il n'y en a pas.
+    private(set) var serieRapport: Serie?
+    /// Dernier rapport produit (fenêtre « Rapport »).
+    var rapport: Rapport?
     /// Heure réelle (ou simulée par --maintenant) au dernier rafraîchissement.
     private(set) var maintenant: Instant
     var retour: Retour?
@@ -90,12 +102,36 @@ final class AppModele {
         do {
             serie = try stockage.lireSerie()
             erreur = nil
+            serieRapport = try? stockage.derniereComplete()
         } catch {
             serie = nil; preparation = nil
             erreur = message(error)
             return
         }
         preparation = Regles.preparer(serie: serie, maintenant: maintenant, simulation: simulation)
+    }
+
+    /// Pourquoi le rapport PDF n'est pas disponible (nil s'il l'est).
+    var rapportIndisponible: String? {
+        if serieRapport == nil {
+            return serie == nil ? "Aucune série terminée : le rapport sera disponible à la fin d'une série."
+                                : "Le rapport sera disponible quand la série en cours sera complète (18 mesures)."
+        }
+        if identiteManquante { return "Nom, prénom et date de naissance nécessaires pour le rapport (Réglages)." }
+        return nil
+    }
+
+    /// Produit le rapport PDF de la série (série en cours complète, sinon dernière série terminée).
+    @discardableResult
+    func preparerRapport() -> Bool {
+        rafraichir()
+        guard rapportIndisponible == nil, let s = serieRapport else { return false }
+        let mode: ModeRapport = simulation ? .simulation : .normal
+        let pied = PiedDePage(machine: PiedDePage.machineLocale, le: horloge.maintenant())
+        rapport = Rapport(titre: "Série du \(Formats.date(s.debut))\(simulation ? " (simulation)" : "")",
+                          nomFichier: RapportPDF.nomFichierSerie(s, mode: mode),
+                          donnees: RapportPDF.serie(s, identite: identite, mode: mode, pied: pied))
+        return true
     }
 
     /// Enregistre la mesure saisie, datée de l'heure actuelle. Renvoie true si elle a été enregistrée (champs à vider).

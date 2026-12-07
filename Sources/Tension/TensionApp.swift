@@ -23,15 +23,36 @@ struct TensionApp: App {
         .defaultSize(width: 1180, height: 680)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(after: .newItem) { CommandeRapport(modele: modele) }
             CommandGroup(replacing: .help) {
                 Button("Bien mesurer sa tension") { modele.feuille = .conseils }
                     .keyboardShortcut("?", modifiers: .command)
             }
         }
+        Window("Rapport PDF", id: "rapport") {
+            RapportVue()
+                .environment(modele)
+                .environment(\.locale, Locale(identifier: "fr_FR"))
+        }
+        .defaultSize(width: 700, height: 860)
+        .restorationBehavior(.disabled)
         Settings {
             ReglagesVue()
                 .environment(modele)
                 .environment(\.locale, Locale(identifier: "fr_FR"))
         }
+    }
+}
+
+/// Fichier > Rapport PDF de la série (⌘R).
+struct CommandeRapport: View {
+    let modele: AppModele
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        Button("Rapport PDF de la série…") {
+            if modele.preparerRapport() { openWindow(id: "rapport") }
+        }
+        .keyboardShortcut("r")
+        .disabled(modele.rapportIndisponible != nil)
     }
 }

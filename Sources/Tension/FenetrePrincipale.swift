@@ -73,6 +73,7 @@ struct FenetrePrincipale: View {
 private struct EnTete: View {
     @Environment(AppModele.self) private var modele
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         HStack(spacing: 12) {
@@ -93,6 +94,11 @@ private struct EnTete: View {
                 Button("Renseigner…") { modele.feuille = .identite }
             }
             Spacer()
+            Button {
+                if modele.preparerRapport() { openWindow(id: "rapport") }
+            } label: { Label("Rapport PDF", systemImage: "doc.richtext") }
+                .disabled(modele.rapportIndisponible != nil)
+                .help(modele.rapportIndisponible ?? "Rapport PDF de la série : aperçu, enregistrement, impression (⌘R)")
             Button { modele.feuille = .conseils } label: { Label("Bien mesurer", systemImage: "heart.text.clipboard") }
                 .help("Conseils pour bien mesurer sa tension (⌘?)")
             Button { openSettings() } label: { Label("Identité", systemImage: "person.text.rectangle") }
