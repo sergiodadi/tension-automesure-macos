@@ -26,7 +26,7 @@ struct FenetrePrincipale: View {
                 Divider()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-                        GrilleSerie(serie: modele.serie, prochain: prochainCreneau)
+                        GrilleSerie(serie: modele.serie, derniere: modele.serieRapport, prochain: prochainCreneau)
                         Consignes()
                     }
                     .padding(20)
@@ -128,26 +128,27 @@ private struct EnTete: View {
                                              : "Date de naissance non renseignée", systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(Niveau.rouge.texte)
                 Button("Renseigner…") { modele.feuille = .identite }
+                    .help("Obligatoires pour enregistrer des mesures et pour les rapports")
             }
             Spacer()
             Toggle("Simulation", isOn: Bindable(modele).simulation)
                 .toggleStyle(.switch)
                 .disabled(modele.demandeRAZ != nil)
-                .help("Mode simulation : série séparée, sans contrôle des heures (⇧⌘S)")
+                .help("Série d'essai séparée, sans contrôle des heures : vos vraies mesures ne sont pas touchées (⇧⌘S)")
                 .padding(.trailing, 8)
             Button {
                 if modele.preparerRapport() { openWindow(id: "rapport") }
             } label: { Label("Rapport PDF", systemImage: "doc.richtext") }
                 .disabled(modele.rapportIndisponible != nil)
-                .help(modele.rapportIndisponible ?? "Rapport PDF de la série : aperçu, enregistrement, impression (⌘R)")
+                .help(modele.rapportIndisponible ?? "Rapport PDF de la dernière série terminée, à montrer au médecin : aperçu, enregistrement, impression (⌘R)")
             Button { openWindow(id: "statistiques") } label: { Label("Statistiques", systemImage: "chart.xyaxis.line") }
-                .help("Statistiques des séries complètes (⌘T)")
+                .help("Moyennes de toutes les séries terminées, par année, par mois et par série, avec graphique d'évolution (⌘T)")
             Button { openWindow(id: "archives") } label: { Label("Archives", systemImage: "archivebox") }
-                .help("Séries terminées et abandonnées (⇧⌘A)")
+                .help("Séries terminées et abandonnées ; rapport PDF de n'importe quelle série terminée (⇧⌘A)")
             Button { modele.feuille = .conseils } label: { Label("Bien mesurer", systemImage: "heart.text.clipboard") }
-                .help("Conseils pour bien mesurer sa tension (⌘?)")
+                .help("Conseils officiels : règle des 3, avant et pendant la mesure, choix de l'appareil (⌘?)")
             Button { openSettings() } label: { Label("Identité", systemImage: "person.text.rectangle") }
-                .help("Nom, prénom, date de naissance (Réglages)")
+                .help("Nom, prénom, date de naissance et tensiomètre, imprimés sur les rapports (⌘,)")
         }
         .padding(.horizontal, 20).padding(.vertical, 12)
     }
@@ -190,7 +191,7 @@ private struct ProchaineMesure: View {
                         ForEach(p.messages, id: \.self) { Text($0).font(.callout) }
                 }
             case .refus(let r):
-                Message(texte: r.messages.joined(separator: "\n"), niveau: r.motif == .tropTot ? .gris : .rouge)
+                Message(texte: r.messages.joined(separator: "\n"), niveau: r.motif == .seanceManquee ? .rouge : .gris)
                 if let s = modele.serieAAbandonner {
                     Button("Archiver la série comme abandonnée…") { confirmerAbandon = true }
                         .confirmationDialog("Archiver la série du \(Formats.date(s.debut)) comme abandonnée ?",

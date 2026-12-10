@@ -178,8 +178,17 @@ public enum Regles {
             let m = Mesure(creneau: plan.creneau, date: now, sys: saisie.sys, dia: saisie.dia, pouls: saisie.pouls)
             serie.mesures.append(m)
             try st.ecrireSerie(serie)
+            // Série complète : archivée « terminee » tout de suite (la suivante peut commencer des mois plus tard).
+            if serie.complete { archives.append(try st.archiver(serie, etat: .terminee, le: now)) }
             return .enregistre(Enregistrement(plan: plan, mesure: m, serie: serie, archives: archives))
         }
+    }
+
+    /// Série en cours déjà complète (version précédente, qui archivait à la mesure suivante) : l'archive « terminee ».
+    @discardableResult
+    public static func archiverSiComplete(_ st: Stockage, maintenant: Instant) throws -> URL? {
+        guard let s = try st.lireSerie(), s.complete else { return nil }
+        return try st.archiver(s, etat: .terminee, le: maintenant)
     }
 
     /// Séance manquée hors du matin, après confirmation : archive la série « abandonnee ».

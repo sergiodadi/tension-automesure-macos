@@ -115,6 +115,7 @@ final class AppModele {
         identite = stockage.lireIdentite()
         tensiometre = stockage.lireTensiometre()
         do {
+            try Regles.archiverSiComplete(stockage, maintenant: maintenant)
             serie = try stockage.lireSerie()
             erreur = nil
             serieRapport = try? stockage.derniereComplete()
@@ -268,7 +269,7 @@ final class AppModele {
         do {
             switch try Regles.enregistrer(stockage, maintenant: maintenant, sys: sys, dia: dia, pouls: pouls) {
             case .refus(let r):
-                retour = Retour(ton: r.motif == .tropTot ? .info : .erreur, lignes: r.messages)
+                retour = Retour(ton: r.motif == .seanceManquee ? .erreur : .info, lignes: r.messages)
             case .saisieRefusee(_, let f):
                 retour = Retour(ton: .erreur, lignes: [f.description])
             case .enregistre(let e):

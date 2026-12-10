@@ -4,14 +4,18 @@ import TensionCore
 
 struct GrilleSerie: View {
     let serie: Serie?
+    /// Dernière série terminée (archivée), affichée tant qu'aucune nouvelle série n'est commencée.
+    let derniere: Serie?
     /// Créneau de la prochaine mesure dans cette série (encadré).
     let prochain: Creneau?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let serie {
+            if let serie = serie ?? derniere {
+                let terminee = self.serie == nil
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Série commencée le \(Formats.date(serie.debut))")
+                    Text(terminee ? "Dernière série, terminée le \(Formats.date(serie.date(jour: Tension.joursParSerie)))"
+                                  : "Série commencée le \(Formats.date(serie.debut))")
                         .font(.title3.bold()).foregroundStyle(Color.titreSection)
                     if serie.simulation { Text("SIMULATION").font(.caption.bold()).foregroundStyle(Niveau.jaune.texte) }
                     Spacer()
@@ -48,7 +52,9 @@ struct GrilleSerie: View {
                     }
                 }
                 .fixedSize()
-                Text(Formats.reste(serie)).font(.callout).foregroundStyle(.secondary)
+                Text(terminee ? "Série complète, archivée (Archives, ⇧⌘A ; rapport PDF, ⌘R). La prochaine série commencera "
+                                + "par une mesure du matin, \(Formats.fenetre(.matin))."
+                              : Formats.reste(serie)).font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if serie.complete { TableauMoyennes(serie: serie) }
             } else {

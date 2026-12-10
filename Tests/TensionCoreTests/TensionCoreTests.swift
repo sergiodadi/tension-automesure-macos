@@ -314,6 +314,23 @@ final class TensionCoreTests: XCTestCase {
         XCTAssertEqual(try st.lireSerie()?.mesures.count, 6)
     }
 
+    /// Série complète laissée par une version précédente (archivage à la mesure suivante) : archivée au lancement.
+    func testArchiverSiComplete() throws {
+        let racine = try copieExemples()
+        let sim = Stockage(racine: racine, simulation: true)
+        var s = Serie(debut: j("2026-03-10"), simulation: true)
+        for cr in s.restants { s.mesures.append(Mesure(creneau: cr, date: t("2026-03-10T15:00"), sys: 120, dia: 80, pouls: nil)) }
+        try sim.ecrireSerie(s)
+        XCTAssertNotNil(try Regles.archiverSiComplete(sim, maintenant: t("2026-03-12T21:00")))
+        XCTAssertNil(try sim.lireSerie())
+        XCTAssertEqual(try sim.seriesCompletes().count, 1)
+        XCTAssertNil(try Regles.archiverSiComplete(sim, maintenant: t("2026-03-12T21:00")))
+        // Série incomplète : rien ne bouge.
+        let st = Stockage(racine: racine)
+        XCTAssertNil(try Regles.archiverSiComplete(st, maintenant: t("2026-03-09T20:30")))
+        XCTAssertEqual(try st.lireSerie()?.mesures.count, 5)
+    }
+
     func testSansSerieLeMatinNouvelleSerie() throws {
         let st = Stockage(racine: try copieExemples(sansSerie: true))
         guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: t("2026-03-10T07:00"), sys: "125", dia: "78", pouls: "")
@@ -322,7 +339,7 @@ final class TensionCoreTests: XCTestCase {
         XCTAssertEqual(try st.lireSerie()?.debut, j("2026-03-10"))
     }
 
-    /// Simulation : pas de contrôle horaire ; série complète archivée « terminee » seulement après une saisie valide.
+    /// Simulation : pas de contrôle horaire ; série complète archivée « terminee » dès la 18e mesure.
     func testSimulationEtSerieComplete() throws {
         let racine = try copieExemples()
         let st = Stockage(racine: racine, simulation: true)
@@ -332,17 +349,17 @@ final class TensionCoreTests: XCTestCase {
             guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: now, sys: "\(120 + k)", dia: "80", pouls: "")
             else { return XCTFail("mesure \(k + 1)") }
             XCTAssertEqual(e.complete, k == 17)
+            XCTAssertEqual(e.archives.map(\.lastPathComponent),
+                           k == 17 ? ["serie-2026-03-10-terminee-20260310-150000.json"] : [])
         }
-        XCTAssertEqual(try st.lireSerie()?.simulation, true)
+        XCTAssertNil(try st.lireSerie())
         XCTAssertEqual(try st.derniereComplete()?.mesures.count, 18)
+        XCTAssertEqual(try st.derniereComplete()?.simulation, true)
         XCTAssertEqual(try st.seriesCompletes().count, 1)
-        guard case .saisieRefusee(let plan, _) = try Regles.enregistrer(st, maintenant: now, sys: "x", dia: "80", pouls: "")
-        else { return XCTFail() }
-        XCTAssertEqual(plan.aArchiver.map(\.etat), [.terminee])
-        XCTAssertTrue(noms(st.dossierArchives).isEmpty)
         guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: now, sys: "130", dia: "80", pouls: "")
         else { return XCTFail() }
-        XCTAssertEqual(e.archives.map(\.lastPathComponent), ["serie-2026-03-10-terminee-20260310-150000.json"])
+        XCTAssertTrue(e.plan.nouvelleSerie)
+        XCTAssertTrue(e.archives.isEmpty)
         XCTAssertEqual(try st.lireSerie()?.mesures.count, 1)
         XCTAssertEqual(try st.seriesCompletes().count, 1)
         // La vraie série n'a pas bougé.

@@ -7,6 +7,7 @@ Première version (SwiftUI).
 - Saisie guidée de la mesure suivante (systolique, diastolique, pouls facultatif) : créneaux 06h00–09h59
   et 19h00–22h59, série commencée un matin, ordre des séances, séance manquée.
 - Une séance manquée hors du matin n'archive la série comme abandonnée qu'après confirmation.
+- Série complète archivée automatiquement dès la 18e mesure ; elle reste affichée jusqu'au début de la suivante.
 - Grille de la série en cours, moyennes par séance, par jour et totale, niveaux en couleur (seuil 135/85).
 - Rapport PDF d'une série et PDF des statistiques (A4), aperçu, enregistrement, impression.
 - Fenêtre Statistiques : séries complètes par année, par mois, par série, graphique d'évolution.
