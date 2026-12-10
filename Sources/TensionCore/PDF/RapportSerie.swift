@@ -108,16 +108,21 @@ public enum RapportPDF {
         mp.tableau(entete: ["Jour", "Séance", "N°", "Heure", "Sys / Dia", "Pouls"], lignes: lignes,
                    largeursMM: [18, 24, 14, 40, 40, 24], couleurs: couleurs)
         mp.espace(8)
-        legende(mp)
+        legende(mp, mode: mode)
     }
 
     /// Légende des niveaux et rappel du seuil.
-    static func legende(_ mp: MiseEnPage) {
+    static func legende(_ mp: MiseEnPage, mode: ModeRapport = .normal) {
+        let fin: String
+        switch mode {
+        case .normal: fin = "Ce relevé n'est pas un diagnostic : à montrer au médecin, avec toutes les mesures."
+        case .simulation: fin = "Ceci est une SIMULATION : série d'essai, à ne pas montrer au médecin."
+        case .demonstration: fin = "Démonstration : valeurs inventées, à ne pas montrer au médecin."
+        }
         func carre(_ n: Niveau) -> Morceau { Morceau("■", taille: 9, couleur: Palette.texte(n), police: "Menlo-Regular") }
         mp.texte([carre(.vert), Morceau(" sous 130/80\u{00a0} ", taille: 9, couleur: Palette.texte(.vert)),
                   carre(.jaune), Morceau(" 130-134 / 80-84\u{00a0} ", taille: 9, couleur: Palette.texte(.jaune)),
                   carre(.rouge), Morceau(" 135/85 et plus", taille: 9, couleur: Palette.texte(.rouge)),
-                  Morceau("\nSeuil de l'automesure (HAS, SFHTA) : moyenne ≥ 135/85 mmHg. Ce relevé n'est pas un "
-                          + "diagnostic : à montrer au médecin, avec toutes les mesures.", taille: 9)])
+                  Morceau("\nSeuil de l'automesure (HAS, SFHTA) : moyenne ≥ 135/85 mmHg. " + fin, taille: 9)])
     }
 }

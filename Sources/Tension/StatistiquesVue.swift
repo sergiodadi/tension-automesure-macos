@@ -7,6 +7,7 @@ import TensionCore
 struct StatistiquesVue: View {
     @Environment(AppModele.self) private var modele
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
         Group {
@@ -39,6 +40,8 @@ struct StatistiquesVue: View {
             } label: { Label("Rapport PDF", systemImage: "doc.richtext") }
                 .disabled(modele.statistiquesIndisponibles != nil)
                 .help(modele.statistiquesIndisponibles ?? "PDF des statistiques : aperçu, enregistrement, impression")
+            Button("Fermer") { dismissWindow(id: "statistiques") }
+                .help("Fermer les statistiques (⌘W)")
         }
         .frame(minWidth: 760, minHeight: 600)
         .onAppear { modele.rafraichir() }

@@ -306,7 +306,9 @@ final class AppModele {
         if e.complete {
             let t = MoyennesSerie(e.serie).total
             l.append("Série terminée. Moyenne totale \(Formats.tension(t.sys, t.dia, separateur: "/")) (≈ \(Formats.cmHg(t.sys, t.dia))) : "
-                     + "\(t.niveau.verdict) de 135/85. À montrer au médecin avec le relevé complet.")
+                     + "\(t.niveau.verdict) de 135/85. "
+                     + (e.serie.simulation ? "Ceci est une SIMULATION : série d'essai, à ne pas montrer au médecin."
+                                           : "À montrer au médecin avec le relevé complet."))
         }
         let attention = e.plan.aArchiver.contains { $0.etat == .abandonnee }
         return Retour(ton: attention ? .attention : .succes, lignes: l, niveau: Niveau(sys: m.sys, dia: m.dia))

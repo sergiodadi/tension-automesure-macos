@@ -6,6 +6,7 @@ import TensionCore
 struct ArchivesVue: View {
     @Environment(AppModele.self) private var modele
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
     @State private var liste: [SerieArchivee] = []
     @State private var erreur: String?
     @State private var choix: SerieArchivee.ID?
@@ -52,6 +53,9 @@ struct ArchivesVue: View {
                 Button("Rapport PDF…", action: rapport)
                     .disabled(selection.map { modele.rapportArchiveIndisponible($0) != nil } ?? true)
                     .help(selection.flatMap { modele.rapportArchiveIndisponible($0) } ?? "Rapport PDF de la série choisie")
+                Button("Fermer") { dismissWindow(id: "archives") }
+                    .keyboardShortcut(.cancelAction)
+                    .help("Fermer les archives (⌘W ou Échap)")
             }
             .padding(12)
         }

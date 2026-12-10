@@ -133,6 +133,8 @@ struct TableauMoyennes: View {
 
 /// Légende des niveaux.
 struct Legende: View {
+    @Environment(AppModele.self) private var modele
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
@@ -141,8 +143,9 @@ struct Legende: View {
                 pastille(.rouge, "135/85 et plus (13,5/8,5)")
             }
             Text("Seuil de l'automesure (HAS, SFHTA) : moyenne ≥ 135/85 mmHg (13,5/8,5). Valeurs en mmHg, comme sur le "
-                 + "tensiomètre ; en France on dit souvent « 13/8 » pour 130/80. Ce relevé n'est pas un diagnostic : "
-                 + "à montrer au médecin, avec toutes les mesures.")
+                 + "tensiomètre ; en France on dit souvent « 13/8 » pour 130/80. "
+                 + (modele.simulation ? "Ceci est une SIMULATION : séries d'essai, à ne pas montrer au médecin."
+                                      : "Ce relevé n'est pas un diagnostic : à montrer au médecin, avec toutes les mesures."))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 6)

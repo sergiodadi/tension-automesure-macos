@@ -78,7 +78,7 @@ extension RapportPDF {
         mp.titreSection("Par série")
         mp.tableau(entete: ["Début", "Matin", "Soir", "Moyenne", "Pouls"], lignes: L, largeursMM: [34, 34, 34, 34, 24], couleurs: C)
         mp.espace(8)
-        legende(mp)
+        legende(mp, mode: mode)
     }
 
     /// Graduations « rondes » (pas de 1, 2 ou 5 × 10^k, environ 5 intervalles), comme reportlab.

@@ -22,6 +22,8 @@ struct RapportVue: View {
                             Button { imprimer(r) } label: { Label("Imprimer…", systemImage: "printer") }
                                 .keyboardShortcut("p")
                                 .help("Imprimer (⌘P)")
+                            Button("Fermer") { dismissWindow(id: "rapport") }
+                                .help("Fermer l'aperçu (⌘W)")
                         }
                     }
             } else {
