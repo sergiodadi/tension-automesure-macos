@@ -268,7 +268,7 @@ final class AppModele {
         do {
             switch try Regles.enregistrer(stockage, maintenant: maintenant, sys: sys, dia: dia, pouls: pouls) {
             case .refus(let r):
-                retour = Retour(ton: r.motif == .tropTot ? .attention : .erreur, lignes: r.messages)
+                retour = Retour(ton: r.motif == .tropTot ? .info : .erreur, lignes: r.messages)
             case .saisieRefusee(_, let f):
                 retour = Retour(ton: .erreur, lignes: [f.description])
             case .enregistre(let e):
@@ -298,7 +298,6 @@ final class AppModele {
     private func retourEnregistrement(_ e: Enregistrement) -> Retour {
         let m = e.mesure
         var l = e.plan.messages
-        if let a = e.plan.avertissement { l.append(a) }
         l += e.archives.map { "Archivée : \($0.lastPathComponent)" }
         l.append("Enregistré : \(m.sys)/\(m.dia)" + (m.pouls.map { ", pouls \($0)" } ?? "")
                  + " (\(m.creneau.libelle), \(Formats.jourMoisHeure(m.date))).")
@@ -308,7 +307,7 @@ final class AppModele {
             l.append("Série terminée. Moyenne totale \(Formats.tension(t.sys, t.dia, separateur: "/")) (≈ \(Formats.cmHg(t.sys, t.dia))) : "
                      + "\(t.niveau.verdict) de 135/85. À montrer au médecin avec le relevé complet.")
         }
-        let attention = e.plan.avertissement != nil || e.plan.aArchiver.contains { $0.etat == .abandonnee }
+        let attention = e.plan.aArchiver.contains { $0.etat == .abandonnee }
         return Retour(ton: attention ? .attention : .succes, lignes: l, niveau: Niveau(sys: m.sys, dia: m.dia))
     }
 

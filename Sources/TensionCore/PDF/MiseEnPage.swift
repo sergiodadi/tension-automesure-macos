@@ -114,7 +114,13 @@ public final class MiseEnPage {
         page += 1
         y = haut + retrait
         let base = hauteurPage - 10 * MiseEnPage.mm
-        ligne([Morceau(piedGauche, taille: 7, couleur: Palette.pied)], x: gauche, base: base)
+        // Pied : texte puis lien (cliquable) vers le dépôt de l'application.
+        let texte = [Morceau(piedGauche + " · ", taille: 7, couleur: Palette.pied)]
+        let lien = [Morceau(Tension.depotCourt, taille: 7, couleur: Palette.pied)]
+        let largeurTexte = MiseEnPage.largeurLigne(texte), largeurLien = MiseEnPage.largeurLigne(lien)
+        ligne(texte, x: gauche, base: base)
+        ligne(lien, x: gauche + largeurTexte, base: base)
+        ctx.setURL(Tension.depot as CFURL, for: cg(CGRect(x: gauche + largeurTexte, y: base - 7, width: largeurLien, height: 9)))
         ligne([Morceau("page \(page)", taille: 7, couleur: Palette.pied)], x: largeurPage - gauche, base: base, alignement: .droite)
     }
 
@@ -202,6 +208,10 @@ public final class MiseEnPage {
         ctx.textMatrix = .identity
         ctx.textPosition = CGPoint(x: x0, y: hauteurPage - base)
         CTLineDraw(l, ctx)
+    }
+
+    static func largeurLigne(_ ms: [Morceau]) -> CGFloat {
+        CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attribue(ms)), nil, nil, nil))
     }
 
     /// Coupe un texte en lignes de largeur `largeur` au plus ; « \n » force un retour à la ligne.

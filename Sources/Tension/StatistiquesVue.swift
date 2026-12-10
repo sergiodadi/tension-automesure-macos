@@ -57,7 +57,7 @@ private struct Resume: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Statistiques").font(.title.bold())
                 Text("\(n) série(s) complète(s) de 18 mesures · \(g.n) mesures · du \(Formats.date(st.series[0].debut)) "
-                     + "au \(Formats.date(st.series[n - 1].debut))")
+                     + "au \(Formats.date(st.series[n - 1].date(jour: Tension.joursParSerie)))")
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -198,7 +198,7 @@ private struct TableauSeries: View {
                 GridRow {
                     Text("Début").bold()
                     Text("Matin").bold(); Text("Soir").bold(); Text("Moyenne").bold(); Text("Pouls").bold()
-                    Text("Écart sys").bold()
+                    Text("Écart sys (vs série préc.)").bold()
                 }
                 .foregroundStyle(Color.titreSection)
                 ForEach(Array(st.parSerie.enumerated()), id: \.offset) { _, p in
@@ -209,7 +209,7 @@ private struct TableauSeries: View {
                         CelluleTension(sys: a.soir.sys, dia: a.soir.dia)
                         CelluleTension(sys: a.sys, dia: a.dia)
                         Text(Formats.nombre(a.pouls)).monospacedDigit()
-                        Text(p.ecartSys.map { Formats.ecart($0) } ?? "").monospacedDigit().foregroundStyle(.secondary)
+                        Text(p.ecartSys.map { Formats.ecart($0) } ?? "—").monospacedDigit().foregroundStyle(.secondary)
                     }
                 }
             }

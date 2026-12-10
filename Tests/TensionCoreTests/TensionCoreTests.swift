@@ -226,7 +226,6 @@ final class TensionCoreTests: XCTestCase {
         guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: t("2026-03-09T20:30"), sys: "125", dia: "78", pouls: "66")
         else { return XCTFail() }
         XCTAssertEqual(e.mesure.creneau, Creneau(jour: 1, seance: .soir, n: 3))
-        XCTAssertNil(e.plan.avertissement)
         XCTAssertTrue(e.archives.isEmpty)
         let s = try XCTUnwrap(st.lireSerie())
         XCTAssertEqual(s.mesures.count, 6)
@@ -241,9 +240,22 @@ final class TensionCoreTests: XCTestCase {
         guard case .refus(let r) = try Regles.enregistrer(st, maintenant: t("2026-03-09T18:59"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
         XCTAssertEqual(r.motif, .tropTot)
-        XCTAssertEqual(r.messages[0], "Trop tôt : la prochaine mesure (jour 1, soir, mesure 3/3) se fait le 09/03 entre 19h00 et 22h59.")
+        XCTAssertEqual(r.messages, ["La prochaine mesure (jour 1, soir, mesure 3/3) doit se faire ce soir entre 19h00 et 22h59.",
+                                    "Il est 18:59."])
         XCTAssertEqual(try Data(contentsOf: st.fichierSerie), avant)
         XCTAssertEqual(noms(st.dossierArchives).count, 3)
+    }
+
+    /// Prochaine séance un autre jour : date et heure complètes.
+    func testProchaineMesureLendemain() throws {
+        let st = Stockage(racine: try copieExemples())
+        guard case .enregistre = try Regles.enregistrer(st, maintenant: t("2026-03-09T20:12:00"), sys: "125", dia: "78", pouls: "")
+        else { return XCTFail() }
+        guard case .refus(let r) = try Regles.enregistrer(st, maintenant: t("2026-03-09T23:30"), sys: "125", dia: "78", pouls: "")
+        else { return XCTFail() }
+        XCTAssertEqual(r.motif, .tropTot)
+        XCTAssertEqual(r.messages, ["La prochaine mesure (jour 2, matin, mesure 1/3) doit se faire le 10/03 entre 06h00 et 09h59.",
+                                    "Il est 09/03 23:30."])
     }
 
     func testScenarioSeanceManqueeLeSoir() throws {
@@ -293,12 +305,11 @@ final class TensionCoreTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: st.fichierSerie.path))
     }
 
-    func testScenarioAvertissement30s() throws {
+    /// 30 s après la mesure précédente (3 mesures prises, puis saisies à la suite) : enregistrée sans avertissement.
+    func testScenarioSaisie30sApres() throws {
         let st = Stockage(racine: try copieExemples())
         guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: t("2026-03-09T20:12:00"), sys: "125", dia: "78", pouls: "")
         else { return XCTFail() }
-        XCTAssertEqual(e.plan.avertissement,
-                       "Attention : 30 s depuis la mesure précédente ; il est conseillé d'attendre 1 à 2 minutes.")
         XCTAssertEqual(e.mesure.creneau, Creneau(jour: 1, seance: .soir, n: 3))
         XCTAssertEqual(try st.lireSerie()?.mesures.count, 6)
     }
@@ -320,7 +331,6 @@ final class TensionCoreTests: XCTestCase {
         for k in 0..<18 {
             guard case .enregistre(let e) = try Regles.enregistrer(st, maintenant: now, sys: "\(120 + k)", dia: "80", pouls: "")
             else { return XCTFail("mesure \(k + 1)") }
-            XCTAssertNil(e.plan.avertissement)
             XCTAssertEqual(e.complete, k == 17)
         }
         XCTAssertEqual(try st.lireSerie()?.simulation, true)
@@ -483,11 +493,12 @@ final class TensionCoreTests: XCTestCase {
     func testCatalogueTensiometres() {
         XCTAssertEqual(Tensiometre.catalogue.map(\.nom), ["Omron", "Microlife", "Withings", "Hartmann", "Beurer"])
         for m in Tensiometre.catalogue {
-            XCTAssertTrue((1...10).contains(m.modeles.count), m.nom)
+            XCTAssertTrue((1...11).contains(m.modeles.count), m.nom)
             XCTAssertEqual(Set(m.modeles.map(\.nom)).count, m.modeles.count, m.nom)
         }
         XCTAssertEqual(Tensiometre.marqueConnue(" omron ")?.nom, "Omron")
         XCTAssertNil(Tensiometre.marqueConnue("Terraillon"))
         XCTAssertEqual(Tensiometre.marqueConnue("Omron")?.modeles.first { $0.nom == "RS4" }?.emplacement, .poignet)
+        XCTAssertEqual(Tensiometre.marqueConnue("Omron")?.modeles.first { $0.nom == "X7 Smart" }?.emplacement, .bras)
     }
 }

@@ -1,6 +1,6 @@
 // Regles.swift : contrôle de la saisie et enregistrement d'une mesure (valider, saisir, enregistrer de
 // tension.py 1.6.0), en deux temps pour l'interface :
-//   1. `preparer` (pur, sans écriture) : refus ou plan (créneau, archivages prévus, messages, avertissement) ;
+//   1. `preparer` (pur, sans écriture) : refus ou plan (créneau, archivages prévus, messages) ;
 //      sert aussi à afficher la prochaine mesure ;
 //   2. `enregistrer` : prépare au moment du clic, contrôle la saisie, puis SEULEMENT si elle est valide,
 //      fait les archivages prévus et ajoute la mesure. Une saisie refusée ou annulée ne perd rien.
@@ -68,8 +68,6 @@ public struct Plan: Sendable {
     public let aArchiver: [ArchivagePrevu]
     /// Informations à afficher (série complète archivée, séance manquée, nouvelle série…).
     public let messages: [String]
-    /// Moins de 60 s depuis la mesure précédente de la séance (avertissement seulement).
-    public let avertissement: String?
     public let nouvelleSerie: Bool
 }
 
@@ -149,20 +147,15 @@ public enum Regles {
                         aAbandonner: s))
                 }
             } else if now < a {
+                // Attente normale entre deux séances : simple information (« ce soir » le jour même).
+                let memeJour = a.jour == now.jour
+                let quand = memeJour ? (cr.seance == .matin ? "ce matin" : "ce soir") : "le \(Formats.jourMois(a.jour))"
                 return .refus(Refus(motif: .tropTot, messages: [
-                    "Trop tôt : la prochaine mesure (\(cr.libelle)) se fait le \(Formats.jourMois(a.jour)) \(Formats.fenetre(cr.seance)).",
-                    "Il est \(Formats.jourMoisHeure(now))."], aAbandonner: nil))
+                    "La prochaine mesure (\(cr.libelle)) doit se faire \(quand) \(Formats.fenetre(cr.seance)).",
+                    "Il est \(memeJour ? Formats.heure(now) : Formats.jourMoisHeure(now))."], aAbandonner: nil))
             }
         }
-        var avertissement: String? = nil
-        if !simulation, let prec = s.mesures.last(where: { $0.jour == cr.jour && $0.seance == cr.seance }) {
-            let ecart = now - prec.date
-            if ecart < 60 {
-                avertissement = "Attention : \(ecart) s depuis la mesure précédente ; il est conseillé d'attendre 1 à 2 minutes."
-            }
-        }
-        return .pret(Plan(serie: s, creneau: cr, aArchiver: aArchiver, messages: messages,
-                          avertissement: avertissement, nouvelleSerie: nouvelle))
+        return .pret(Plan(serie: s, creneau: cr, aArchiver: aArchiver, messages: messages, nouvelleSerie: nouvelle))
     }
 
     /// Enregistre une mesure saisie (champs texte) à l'instant `maintenant`.

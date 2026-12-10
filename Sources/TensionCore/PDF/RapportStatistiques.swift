@@ -30,7 +30,7 @@ extension RapportPDF {
         let n = st.series.count
         mp.bandeau("Tension : statistiques\(mode.suffixe)",
                    "\(n) série(s) complète(s) de 18 mesures · \(g.n) mesures · du \(Formats.date(premiere.debut)) "
-                   + "au \(Formats.date(derniere.serie.debut))")
+                   + "au \(Formats.date(derniere.serie.date(jour: Tension.joursParSerie)))")   // dernier jour de la dernière série
         mp.espace(8)
         // Tensiomètre de la dernière série.
         mp.encadreNom(nomAffiche(identite), naissance: Formats.naissance(identite, le: aujourdhui),

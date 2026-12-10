@@ -5,14 +5,16 @@
 Première version (SwiftUI).
 
 - Saisie guidée de la mesure suivante (systolique, diastolique, pouls facultatif) : créneaux 06h00–09h59
-  et 19h00–22h59, série commencée un matin, ordre des séances, séance manquée, avertissement sous une minute.
+  et 19h00–22h59, série commencée un matin, ordre des séances, séance manquée.
 - Une séance manquée hors du matin n'archive la série comme abandonnée qu'après confirmation.
 - Grille de la série en cours, moyennes par séance, par jour et totale, niveaux en couleur (seuil 135/85).
 - Rapport PDF d'une série et PDF des statistiques (A4), aperçu, enregistrement, impression.
 - Fenêtre Statistiques : séries complètes par année, par mois, par série, graphique d'évolution.
 - Archives : séries terminées et abandonnées, rapport de n'importe quelle série terminée.
 - Mode simulation, remise à zéro de la série en cours, démonstration et démonstration complète.
-- Fenêtre « Bien mesurer sa tension » (conseils de l'Assurance maladie) au premier lancement.
+- Fenêtre « Bien mesurer sa tension » (conseils de l'Assurance maladie) au premier lancement, avec ses sources
+  (ameli, HAS, SFHTA).
+- Lien vers la page GitHub de l'application dans la fenêtre principale et en pied des rapports PDF.
 - Tensiomètre facultatif (marque, modèle, bras ou poignet, côté des mesures), recopié dans chaque série et
   imprimé sur les rapports ; choix parmi Omron, Microlife, Withings, Hartmann et Beurer et leurs modèles validés
   (liste STRIDE BP publiée par ameli le 21/03/2025), ou « Autre » en saisie libre.

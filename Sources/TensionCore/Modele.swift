@@ -4,6 +4,10 @@ import Foundation
 public enum Tension {
     /// Version de l'application (écrite dans le champ « version » des séries qu'elle crée).
     public static let version = "1.0.0"
+    /// Dépôt public de l'application (fenêtre principale, pied des rapports PDF).
+    public static let depot = URL(string: "https://github.com/sergiodadi/tension-automesure-macos")!
+    /// « github.com/sergiodadi/tension-automesure-macos »
+    public static var depotCourt: String { depot.host()! + depot.path() }
     public static let joursParSerie = 3
     public static let mesuresParSeance = 3
     public static let mesuresParSerie = 18

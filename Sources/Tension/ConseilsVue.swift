@@ -9,7 +9,15 @@ struct ConseilsVue: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(AppModele.cleConseils) private var auDemarrage = true
 
-    static let sourceAmeli = URL(string: "https://www.ameli.fr/assure/sante/bons-gestes/soins/prendre-tension-arterielle-domicile")!
+    /// Sources officielles (les mêmes que dans le README).
+    static let sources: [(organisme: String, titre: String, url: URL)] = [
+        ("Assurance maladie (ameli.fr)", "Comment prendre sa tension artérielle à domicile ?",
+         URL(string: "https://www.ameli.fr/assure/sante/bons-gestes/soins/prendre-tension-arterielle-domicile")!),
+        ("Haute Autorité de santé (HAS)", "Automesure tensionnelle",
+         URL(string: "https://www.has-sante.fr/jcms/c_2059286/fr/automesure-tensionnelle")!),
+        ("Société française d'hypertension artérielle", "Recommandation 2018 sur la mesure de la pression artérielle",
+         URL(string: "https://www.portailvasculaire.fr/sites/default/files/docs/2018_sfhta_mesure_pa.pdf")!),
+    ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -48,12 +56,10 @@ struct ConseilsVue: View {
                             + "de poignet). En cas de doute sur l'appareil, demander conseil au pharmacien.",
                     ])
                     section("Avec l'application Tension", "macwindow", [
-                        "**Saisir chaque mesure juste après l'avoir prise** : l'heure de la saisie est l'heure de la mesure.",
+                        "**Saisir les mesures juste après la séance**, une à la suite de l'autre : l'heure de la saisie compte comme heure de la mesure.",
                         "Créneaux : le matin \(Formats.fenetre(.matin)), le soir \(Formats.fenetre(.soir)). "
                             + "En dehors, la mesure est refusée.",
                         "Une série commence toujours un matin. Une séance manquée fait recommencer la série.",
-                        "Moins d'une minute après la mesure précédente, l'application l'enregistre mais avertit : "
-                            + "attendre 1 à 2 minutes.",
                         "En fin de série, montrer le relevé complet au médecin : c'est lui qui interprète la moyenne.",
                     ])
                     section("Prudence", "exclamationmark.triangle", [
@@ -64,11 +70,16 @@ struct ConseilsVue: View {
                         "**Douleur dans la poitrine, essoufflement, faiblesse ou engourdissement d'un côté du corps, "
                             + "trouble de la parole ou de la vue : appeler le 15.**",
                     ], couleur: Niveau.rouge.texte)
-                    HStack(spacing: 4) {
-                        Text("Règle des 3, préparation, position et appareil : Assurance maladie,").foregroundStyle(.secondary)
-                        Link("ameli.fr", destination: ConseilsVue.sourceAmeli)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Sources").font(.headline)
+                        ForEach(ConseilsVue.sources, id: \.titre) { s in
+                            HStack(spacing: 4) {
+                                Text("\(s.organisme) :").foregroundStyle(.secondary)
+                                Link(s.titre, destination: s.url)
+                            }
+                        }
                     }
-                    .font(.caption)
+                    .font(.callout)
                 }
                 .padding(24)
                 .textSelection(.enabled)

@@ -38,13 +38,11 @@ Toutes les copies d'écran et les exemples utilisent des **données inventées**
 
 ## Fonctionnement
 
-- Saisir chaque mesure **juste après l'avoir prise** : l'heure de la saisie est l'heure de la mesure.
+- Saisir les mesures **juste après la séance**, une à la suite de l'autre : l'heure de la saisie compte comme heure de la mesure.
 - Séance du **matin entre 06h00 et 09h59**, du **soir entre 19h00 et 22h59**.
 - Une série commence toujours par un matin ; les séances se suivent (jour 1 matin, jour 1 soir, jour 2 matin…).
 - **Séance manquée = la série recommence** : l'ancienne est archivée comme « abandonnée » et n'entre pas dans
   les statistiques (le matin, à l'enregistrement de la mesure suivante ; le reste du temps, après confirmation).
-- Moins d'une minute entre deux mesures d'une même séance : simple avertissement (il est conseillé d'attendre
-  1 à 2 minutes).
 - Code couleur : vert sous 130/80, jaune de 130/80 à 134/84, rouge à partir de 135/85.
 - Valeurs en **mmHg**, comme sur le tensiomètre. Dans l'usage courant on dit « 13/8 » (centimètres de mercure)
   pour 130/80 mmHg : l'application rappelle cet équivalent (seuil 135/85 = 13,5/8,5).

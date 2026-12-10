@@ -40,7 +40,19 @@ struct FenetrePrincipale: View {
         }
         .frame(minWidth: 1180, minHeight: 640)
         .textSelection(.enabled)            // textes sélectionnables et copiables (⌘C)
-        .navigationTitle("Tension \(Tension.version)" + (modele.simulation ? " — SIMULATION" : ""))
+        .navigationTitle(titreFenetre)
+        // Titre dessiné dans la barre, suivi du lien vers le dépôt (le titre système se placerait après le lien).
+        .toolbar(removing: .title)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(titreFenetre).font(.title3.weight(.semibold)).foregroundStyle(.secondary)
+                    Link(Tension.depotCourt, destination: Tension.depot).font(.callout).help("Page de l'application sur GitHub")
+                }
+                .padding(.horizontal, 6)
+            }
+            .sharedBackgroundVisibility(.hidden)
+        }
         .alert(modele.demandeRAZ.map(titreRAZ) ?? "", isPresented: Binding(get: { modele.demandeRAZ != nil },
                                                                            set: { if !$0 { modele.demandeRAZ = nil } }),
                presenting: modele.demandeRAZ) { d in
@@ -83,6 +95,8 @@ struct FenetrePrincipale: View {
         if s.complete { t += "\n\nAttention : cette série est COMPLÈTE (18 mesures) ; effacée, elle ne comptera pas dans les statistiques." }
         return t + "\n\nLes séries déjà archivées ne sont pas touchées."
     }
+
+    private var titreFenetre: String { "Tension \(Tension.version)" + (modele.simulation ? " — SIMULATION" : "") }
 
     private var prochainCreneau: Creneau? {
         if case .pret(let p) = modele.preparation, p.serie.debut == modele.serie?.debut, !p.nouvelleSerie { return p.creneau }
@@ -175,9 +189,8 @@ private struct ProchaineMesure: View {
                 } else {
                         ForEach(p.messages, id: \.self) { Text($0).font(.callout) }
                 }
-                if let a = p.avertissement { Message(texte: a, niveau: .jaune) }
             case .refus(let r):
-                Message(texte: r.messages.joined(separator: "\n"), niveau: r.motif == .tropTot ? .jaune : .rouge)
+                Message(texte: r.messages.joined(separator: "\n"), niveau: r.motif == .tropTot ? .gris : .rouge)
                 if let s = modele.serieAAbandonner {
                     Button("Archiver la série comme abandonnée…") { confirmerAbandon = true }
                         .confirmationDialog("Archiver la série du \(Formats.date(s.debut)) comme abandonnée ?",
@@ -265,7 +278,7 @@ private struct Consignes: View {
                 Text("• Assis, au calme depuis 5 minutes, sans parler, le bras posé sur la table, brassard à hauteur du cœur.")
                 Text("• Matin : avant le petit-déjeuner et avant les médicaments. Soir : avant le coucher.")
                 Text("• 3 mesures espacées de 1 à 2 minutes, matin et soir, 3 jours de suite.")
-                Text("• Saisir chaque mesure juste après l'avoir prise : l'heure de la saisie est celle de la mesure.")
+                Text("• Saisir les mesures juste après la séance, une à la suite de l'autre : l'heure de la saisie compte comme heure de la mesure.")
             }
             .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Button("Tous les conseils…") { modele.feuille = .conseils }

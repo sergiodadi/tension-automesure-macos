@@ -78,7 +78,7 @@ final class RapportTests: XCTestCase {
         XCTAssertEqual(doc.pageCount, 1)
         for attendu in [
             "Tension : statistiques",
-            "2 série(s) complète(s) de 18 mesures · 36 mesures · du 12/01/2026 au 09/02/2026",
+            "2 série(s) complète(s) de 18 mesures · 36 mesures · du 12/01/2026 au 11/02/2026",
             "Date de naissance : 21/03/1958 · Âge : 67 ans",
             "Moyenne générale : 131,9 / 82,3 mmHg",
             "Dernière série 129,9/81,3 · séries ≥ 135/85 : 0/2 · pouls moyen 67,6 · matins 137,1/85,9 · soirs 126,7/78,8",

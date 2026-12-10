@@ -54,7 +54,7 @@ public struct Tensiometre: Codable, Equatable, Sendable {
 
 /// Marques et modèles proposés : appareils VALIDÉS de la liste STRIDE BP publiée par l'Assurance maladie (ameli,
 /// « Appareils validés pour l'automesure tensionnelle », liste du 21/03/2025), pour les marques les plus courantes en
-/// France. Au plus 10 modèles par marque ; « Autre » permet toujours une saisie libre.
+/// France (une dizaine de modèles par marque) ; « Autre » permet toujours une saisie libre.
 public struct MarqueConnue: Sendable, Identifiable {
     public let nom: String
     public let modeles: [ModeleConnu]
@@ -75,7 +75,7 @@ extension Tensiometre {
         return [
             MarqueConnue(nom: "Omron", modeles: [
                 m("M2 Basic"), m("M2"), m("M3"), m("M3 Comfort"), m("M4 Intelli IT"), m("M6 Comfort"),
-                m("M7 Intelli IT"), m("X4 Smart"), m("Evolv"), m("RS4", .poignet)]),
+                m("M7 Intelli IT"), m("X4 Smart"), m("X7 Smart"), m("Evolv"), m("RS4", .poignet)]),
             MarqueConnue(nom: "Microlife", modeles: [
                 m("BP A2 Basic"), m("BP A2 Classic"), m("BP A3L Comfort"), m("BP A6 BT"), m("BP A7 Touch"),
                 m("BP B2 Basic"), m("BP B3 AFIB"), m("BP B6 Connect"), m("WatchBP Home A"), m("BP W3 Comfort", .poignet)]),
