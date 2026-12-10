@@ -10,7 +10,8 @@ struct StatistiquesVue: View {
     @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
+          Group {
             if let st = modele.statistiques {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
@@ -32,6 +33,9 @@ struct StatistiquesVue: View {
                 ContentUnavailableView("Aucune série complète", systemImage: "chart.xyaxis.line",
                                        description: Text("Les statistiques portent sur les séries terminées de 18 mesures."))
             }
+          }
+          .frame(maxHeight: .infinity)
+          BarreFermer { dismissWindow(id: "statistiques") }
         }
         .navigationTitle(modele.simulation ? "Statistiques (simulation)" : "Statistiques")
         .toolbar {
@@ -40,8 +44,6 @@ struct StatistiquesVue: View {
             } label: { Label("Rapport PDF", systemImage: "doc.richtext") }
                 .disabled(modele.statistiquesIndisponibles != nil)
                 .help(modele.statistiquesIndisponibles ?? "PDF des statistiques : aperçu, enregistrement, impression")
-            Button("Fermer") { dismissWindow(id: "statistiques") }
-                .help("Fermer les statistiques (⌘W)")
         }
         .frame(minWidth: 760, minHeight: 600)
         .onAppear { modele.rafraichir() }

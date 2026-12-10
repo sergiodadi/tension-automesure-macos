@@ -157,3 +157,19 @@ struct Legende: View {
             .background(n.fond, in: RoundedRectangle(cornerRadius: 4))
     }
 }
+
+/// Bas de fenêtre : bouton « Fermer » à droite (même place dans toutes les fenêtres).
+struct BarreFermer: View {
+    let fermer: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Divider()
+            HStack {
+                Spacer()
+                Button("Fermer", action: fermer).keyboardShortcut(.cancelAction).help("Fermer la fenêtre (⌘W ou Échap)")
+            }
+            .padding(12)
+        }
+    }
+}

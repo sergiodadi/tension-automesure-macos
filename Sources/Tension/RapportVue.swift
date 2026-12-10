@@ -10,7 +10,8 @@ struct RapportVue: View {
     @State private var erreur: String?
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
+          Group {
             if let r = modele.rapport {
                 ApercuPDF(donnees: r.donnees)
                     .navigationTitle("Rapport PDF — \(r.titre)")
@@ -22,14 +23,14 @@ struct RapportVue: View {
                             Button { imprimer(r) } label: { Label("Imprimer…", systemImage: "printer") }
                                 .keyboardShortcut("p")
                                 .help("Imprimer (⌘P)")
-                            Button("Fermer") { dismissWindow(id: "rapport") }
-                                .help("Fermer l'aperçu (⌘W)")
                         }
                     }
             } else {
                 ContentUnavailableView("Aucun rapport", systemImage: "doc.richtext",
                                        description: Text("Rapport PDF de la série depuis la fenêtre principale (⌘R)."))
             }
+          }
+          BarreFermer { dismissWindow(id: "rapport") }
         }
         .frame(minWidth: 640, minHeight: 700)
         // Fenêtre rouverte par macOS au lancement (état restauré) sans rapport : la refermer.
