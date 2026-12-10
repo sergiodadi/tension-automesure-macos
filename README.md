@@ -32,7 +32,7 @@ Toutes les copies d'écran et les exemples utilisent des **données inventées**
 |---|---|
 | ![Rapport d'une série](docs/apercu-serie.png) | ![Statistiques PDF](docs/apercu-statistiques.png) |
 
-**Bien mesurer sa tension** : conseils affichés au premier lancement (et par Aide › ⌘?)
+**Bien mesurer sa tension** : conseils officiels et leurs sources, affichés au premier lancement (et par Aide › ⌘?)
 
 ![Bien mesurer sa tension](docs/bien-mesurer.png)
 
@@ -43,6 +43,8 @@ Toutes les copies d'écran et les exemples utilisent des **données inventées**
 - Une série commence toujours par un matin ; les séances se suivent (jour 1 matin, jour 1 soir, jour 2 matin…).
 - **Séance manquée = la série recommence** : l'ancienne est archivée comme « abandonnée » et n'entre pas dans
   les statistiques (le matin, à l'enregistrement de la mesure suivante ; le reste du temps, après confirmation).
+- **Série complète = archivée automatiquement** dès la 18e mesure. Elle reste affichée dans la fenêtre principale
+  (« Dernière série, terminée le … ») jusqu'à la première mesure de la série suivante, même des mois plus tard.
 - Code couleur : vert sous 130/80, jaune de 130/80 à 134/84, rouge à partir de 135/85.
 - Valeurs en **mmHg**, comme sur le tensiomètre. Dans l'usage courant on dit « 13/8 » (centimètres de mercure)
   pour 130/80 mmHg : l'application rappelle cet équivalent (seuil 135/85 = 13,5/8,5).
@@ -72,10 +74,28 @@ Tout reste **sur le Mac**, dans `~/Library/Application Support/Tension/` (dossie
 `identite.json`, `tensiometre.json`, `serie-en-cours.json`, `archives/serie-<début>-<état>-<horodatage>.json`, et `simulation/`
 pour le mode simulation (JSON lisible). Pas de réseau, pas de compte, pas de mail.
 
-## Installation (depuis les sources)
+## Installation
 
-Prérequis : macOS 26 (Apple Silicon), Xcode ou les outils en ligne de commande avec Swift 6.2 ou plus récent.
-Aucune dépendance externe.
+Configuration requise : **macOS 26 (Tahoe)**, Mac **Apple Silicon** (M1 ou plus récent).
+
+### Télécharger l'application
+
+1. Dans [Releases](https://github.com/sergiodadi/tension-automesure-macos/releases), télécharger le fichier
+   **Tension-<version>.zip**.
+2. Double-cliquer sur le .zip (dossier Téléchargements) : l'application **Tension** apparaît.
+3. La glisser dans le dossier **Applications**.
+4. Au premier lancement, macOS la bloque (« Apple n'a pas pu confirmer… » ou « Tension est endommagé ») :
+   l'application est signée « ad hoc », sans certificat de développeur Apple ni notarisation. Cliquer sur
+   **Terminé** ou **Annuler** (pas « Placer dans la corbeille »).
+5. Ouvrir **Réglages Système › Confidentialité et sécurité**, puis cliquer sur **« Ouvrir quand même »** à la
+   ligne concernant Tension et confirmer. C'est à faire une seule fois.
+
+Si le bouton n'apparaît pas, retirer la quarantaine dans le Terminal :
+`xattr -dr com.apple.quarantine /Applications/Tension.app`
+
+### Depuis les sources
+
+Prérequis : Xcode ou les outils en ligne de commande avec Swift 6.2 ou plus récent. Aucune dépendance externe.
 
 ```bash
 git clone https://github.com/sergiodadi/tension-automesure-macos.git
@@ -84,14 +104,7 @@ swift test                    # tests (règles, calculs, format, rapports PDF)
 scripts/build-app.sh          # construit et installe /Applications/Tension.app (signature ad hoc)
 ```
 
-L'application est signée « ad hoc », sans certificat de développeur Apple ni notarisation.
-
-- **Construite depuis les sources** (ci-dessus), elle s'ouvre normalement : elle n'a jamais été téléchargée.
-- **Copie téléchargée** (fichier .zip d'une release, AirDrop, messagerie) : macOS la met en quarantaine et
-  refuse de l'ouvrir (« Tension est endommagé » ou « ne peut pas être vérifié »). Le clic droit › Ouvrir ne
-  suffit plus sur les versions récentes de macOS. Après l'avoir copiée dans Applications, au choix :
-  - Réglages Système › Confidentialité et sécurité › « Ouvrir quand même », après une première tentative ;
-  - ou dans le Terminal : `xattr -dr com.apple.quarantine /Applications/Tension.app`
+Construite sur le Mac, l'application s'ouvre normalement (elle n'a pas été téléchargée, donc pas de quarantaine).
 
 ### Essais sans toucher aux vraies données
 
@@ -107,6 +120,11 @@ open /Applications/Tension.app --args --dossier /tmp/essai-tension --maintenant 
 - Assurance maladie (ameli.fr) : [Comment prendre sa tension artérielle à domicile ?](https://www.ameli.fr/assure/sante/bons-gestes/soins/prendre-tension-arterielle-domicile)
 - HAS : [Automesure tensionnelle](https://www.has-sante.fr/jcms/c_2059286/fr/automesure-tensionnelle)
 - SFHTA : [Recommandation 2018 sur la mesure de la pression artérielle](https://www.portailvasculaire.fr/sites/default/files/docs/2018_sfhta_mesure_pa.pdf)
+
+## Bugs, suggestions, questions
+
+Dans l'onglet [Issues](https://github.com/sergiodadi/tension-automesure-macos/issues) (bouton « New issue »).
+**Ne jamais y publier de vraies mesures** ni d'information personnelle de santé.
 
 ## Licence
 

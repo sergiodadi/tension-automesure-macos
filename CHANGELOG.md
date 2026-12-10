@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 — 2026-12-07
+## 1.0.0 — 2026-12-10
 
 Première version (SwiftUI).
 
@@ -20,4 +20,6 @@ Première version (SwiftUI).
   imprimé sur les rapports ; choix parmi Omron, Microlife, Withings, Hartmann et Beurer et leurs modèles validés
   (liste STRIDE BP publiée par ameli le 21/03/2025), ou « Autre » en saisie libre.
 - Valeurs en mmHg avec l'équivalent courant en centimètres de mercure (« 13/8 »).
+- Bulles d'aide sur les boutons de la fenêtre principale ; bouton « Fermer » en bas à droite des fenêtres.
+- Mode simulation clairement signalé (« à ne pas montrer au médecin ») jusque dans les PDF.
 - Données locales en JSON (dossiers 700, fichiers 600, écriture atomique).
