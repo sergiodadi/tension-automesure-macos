@@ -129,3 +129,9 @@ Dans l'onglet [Issues](https://github.com/sergiodadi/tension-automesure-macos/is
 ## Licence
 
 [MIT](LICENSE) — voir aussi [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+Cette application a été conçue, testée et publiée avec l'aide de Claude, l'assistant IA d'Anthropic.
+
+Les noms de tensiomètres cités sont des marques de leurs propriétaires respectifs. Tension est un projet indépendant, non affilié à ces fabricants.
