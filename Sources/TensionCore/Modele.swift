@@ -3,7 +3,7 @@ import Foundation
 
 public enum Tension {
     /// Version de l'application (écrite dans le champ « version » des séries qu'elle crée).
-    public static let version = "1.0.0"
+    public static let version = "1.0.1"
     /// Dépôt public de l'application (fenêtre principale, pied des rapports PDF).
     public static let depot = URL(string: "https://github.com/sergiodadi/tension-automesure-macos")!
     /// « github.com/sergiodadi/tension-automesure-macos »
@@ -168,4 +168,7 @@ public struct Identite: Codable, Equatable, Sendable {
 
     /// Nom, prénom et date de naissance renseignés (obligatoires pour mesurer et pour un PDF, hors simulation/démo).
     public var complete: Bool { !nom.isEmpty && !prenom.isEmpty && naissance != nil }
+
+    /// Identité de test, affichée en simulation et dans les démonstrations (jamais l'identité réelle).
+    public static let fictive = Identite(nom: "DUPONT", prenom: "Jean", naissance: Jour(iso: "1958-03-21"), date: nil)
 }

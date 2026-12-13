@@ -42,7 +42,7 @@ public enum RapportPDF {
         MiseEnPage(titre: titreDocument, createur: "Tension (macOS) \(Tension.version)", pied: pied.texte)
     }
 
-    /// PDF d'une série. `identite` nil : « Nom : (non renseigné) » (simulation, démonstration).
+    /// PDF d'une série. `identite` nil : « Nom : (non renseigné) » ; simulation et démonstrations : Identite.fictive.
     public static func serie(_ s: Serie, identite: Identite?, mode: ModeRapport = .normal, pied: PiedDePage) -> Data {
         let mp = nouveauDocument(pied)
         dessinerSerie(mp, s, identite: identite, mode: mode)

@@ -68,10 +68,10 @@ private struct Resume: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14).padding(.vertical, 10)
             .background(Color.bandeau, in: RoundedRectangle(cornerRadius: 8))
-            if let i = modele.identite {
+            if let i = modele.identiteAffichee {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Nom : \(i.nomAffiche)").font(.headline)
-                    if !modele.naissanceTexte.isEmpty { Text(modele.naissanceTexte).font(.callout) }
+                    if !modele.naissanceAffichee.isEmpty { Text(modele.naissanceAffichee).font(.callout) }
                 }
                 .foregroundStyle(Color.nomTexte)
                 .frame(maxWidth: .infinity, alignment: .leading)

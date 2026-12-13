@@ -41,6 +41,8 @@ final class AppModele {
 
     private(set) var stockage: Stockage
     private(set) var identite: Identite?
+    /// Identité affichée (en-tête, statistiques, PDF) : identité de test en simulation, jamais la vraie.
+    var identiteAffichee: Identite? { simulation ? .fictive : identite }
     /// Tensiomètre renseigné (facultatif).
     private(set) var tensiometre: Tensiometre?
     private(set) var serie: Serie?
@@ -160,7 +162,7 @@ final class AppModele {
         let mode: ModeRapport = simulation ? .simulation : .normal
         rapport = Rapport(titre: "Série du \(Formats.date(s.debut))\(simulation ? " (simulation)" : "")",
                           nomFichier: RapportPDF.nomFichierSerie(s, mode: mode),
-                          donnees: RapportPDF.serie(s, identite: identite, mode: mode, pied: pied))
+                          donnees: RapportPDF.serie(s, identite: identiteAffichee, mode: mode, pied: pied))
     }
 
     // MARK: archives
@@ -190,7 +192,7 @@ final class AppModele {
     func demonstration() {
         let s = Demonstration.serie(aujourdhui: horloge.aujourdhui())
         rapport = Rapport(titre: "Démonstration (valeurs inventées)", nomFichier: RapportPDF.nomFichierSerie(s, mode: .demonstration),
-                          donnees: RapportPDF.serie(s, identite: identite, mode: .demonstration, pied: pied))
+                          donnees: RapportPDF.serie(s, identite: .fictive, mode: .demonstration, pied: pied))
     }
 
     /// Démonstration complète : 18 mois de séries inventées, statistiques puis dernière série.
@@ -198,7 +200,7 @@ final class AppModele {
         let ss = Demonstration.complete(aujourdhui: horloge.aujourdhui())
         rapport = Rapport(titre: "Démonstration complète (\(ss.count) séries inventées)",
                           nomFichier: RapportPDF.nomFichierStatistiques(le: horloge.aujourdhui(), mode: .demonstration),
-                          donnees: RapportPDF.statistiques(ss, identite: identite, mode: .demonstration, pied: pied,
+                          donnees: RapportPDF.statistiques(ss, identite: .fictive, mode: .demonstration, pied: pied,
                                                            puisSerie: ss.last))
     }
 
@@ -256,7 +258,7 @@ final class AppModele {
         let now = horloge.maintenant()
         rapport = Rapport(titre: "Statistiques\(simulation ? " (simulation)" : "")",
                           nomFichier: RapportPDF.nomFichierStatistiques(le: now.jour, mode: mode),
-                          donnees: RapportPDF.statistiques(st.series, identite: identite, mode: mode,
+                          donnees: RapportPDF.statistiques(st.series, identite: identiteAffichee, mode: mode,
                                                            pied: PiedDePage(machine: PiedDePage.machineLocale, le: now)))
         return true
     }
@@ -352,6 +354,8 @@ final class AppModele {
 
     /// « Date de naissance : 21/03/1958 · Âge : 67 ans » (âge à aujourd'hui).
     var naissanceTexte: String { Formats.naissance(identite, le: maintenant.jour) }
+    /// Même chose pour l'identité affichée (identité de test en simulation).
+    var naissanceAffichee: String { Formats.naissance(identiteAffichee, le: maintenant.jour) }
 
     private func message(_ e: Error) -> String { (e as? LocalizedError)?.errorDescription ?? e.localizedDescription }
 }

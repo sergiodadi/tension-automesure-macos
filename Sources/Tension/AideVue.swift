@@ -18,7 +18,7 @@ struct AideVue: View {
                     "**Rapport PDF de la série** (⌘R) : série en cours si elle est complète, sinon dernière série terminée. Aperçu, Enregistrer sous (⌘S), Imprimer (⌘P).",
                     "**Statistiques** (⌘T) : toutes les séries complètes, par année, par mois, par série, avec le graphique d'évolution ; PDF (⇧⌘T).",
                     "**Archives** (⇧⌘A) : séries terminées et abandonnées ; rapport PDF d'une série terminée.",
-                    "**Mode simulation** (⇧⌘S) : série séparée, sans contrôle des heures, pour essayer l'application. La vraie série n'est pas touchée.",
+                    "**Mode simulation** (⇧⌘S) : série séparée, sans contrôle des heures, au nom d’une personne de test (DUPONT JEAN), pour essayer l'application. La vraie série n'est pas touchée.",
                     "**Remettre à zéro la série en cours…** (menu Fichier) : efface définitivement la série en cours, après confirmation. Les archives ne sont jamais touchées.",
                     "**Démonstration** et **Démonstration complète** (menu Aide) : valeurs inventées, jamais enregistrées.",
                     "**Réglages** (⌘,) : nom, prénom et date de naissance (obligatoires pour mesurer et pour les rapports, sauf en simulation).",

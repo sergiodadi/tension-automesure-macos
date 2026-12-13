@@ -45,4 +45,10 @@ final class DemonstrationTests: XCTestCase {
                                           puisSerie: ss.last)
         XCTAssertGreaterThan(pdf.count, 1000)
     }
+
+    func testIdentiteDeTest() {
+        let i = Identite.fictive
+        XCTAssertEqual(i.nomAffiche, "DUPONT JEAN")
+        XCTAssertTrue(i.complete)
+    }
 }

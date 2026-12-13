@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-12-13
+
+- Mode simulation et démonstrations : nom d'une personne de test (DUPONT JEAN) dans la fenêtre,
+  les statistiques et les PDF, au lieu du nom réel de l'utilisateur.
+
 ## 1.0.0 — 2026-12-10
 
 Première version (SwiftUI).

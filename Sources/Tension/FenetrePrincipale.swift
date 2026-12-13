@@ -112,10 +112,10 @@ private struct EnTete: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            if let i = modele.identite {
+            if let i = modele.identiteAffichee {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Nom : \(i.nomAffiche)").font(.headline)
-                    if !modele.naissanceTexte.isEmpty { Text(modele.naissanceTexte).font(.callout) }
+                    if !modele.naissanceAffichee.isEmpty { Text(modele.naissanceAffichee).font(.callout) }
                     if let t = modele.tensiometre { Text("Tensiomètre : \(t.libelle)").font(.caption) }
                 }
                 .foregroundStyle(Color.nomTexte)
