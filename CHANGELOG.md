@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-12-14
+
+- Mode simulation : la première fois qu'on l'active (simulation vide, par exemple sur un nouveau compte),
+  une série d'exemple complète (18 mesures inventées) y est archivée, pour que la fenêtre principale,
+  les statistiques, les archives et les PDF montrent tout de suite des données.
+
 ## 1.0.1 — 2026-12-13
 
 - Mode simulation et démonstrations : nom d'une personne de test (DUPONT JEAN) dans la fenêtre,

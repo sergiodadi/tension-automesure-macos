@@ -3,7 +3,7 @@ import Foundation
 
 public enum Tension {
     /// Version de l'application (écrite dans le champ « version » des séries qu'elle crée).
-    public static let version = "1.0.1"
+    public static let version = "1.0.2"
     /// Dépôt public de l'application (fenêtre principale, pied des rapports PDF).
     public static let depot = URL(string: "https://github.com/sergiodadi/tension-automesure-macos")!
     /// « github.com/sergiodadi/tension-automesure-macos »

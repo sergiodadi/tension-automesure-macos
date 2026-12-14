@@ -51,4 +51,28 @@ final class DemonstrationTests: XCTestCase {
         XCTAssertEqual(i.nomAffiche, "DUPONT JEAN")
         XCTAssertTrue(i.complete)
     }
+
+    func testExempleSimulationSiVide() throws {
+        let racine = FileManager.default.temporaryDirectory.appendingPathComponent("tension-essai-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: racine) }
+        // Jamais hors simulation.
+        XCTAssertNil(try Regles.exempleSimulationSiVide(Stockage(racine: racine), aujourdhui: aujourdhui))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: racine.appendingPathComponent("archives").path))
+        // Simulation vide : une seule archive, série complète terminée hier, rien en cours.
+        let st = Stockage(racine: racine, simulation: true)
+        let u = try XCTUnwrap(try Regles.exempleSimulationSiVide(st, aujourdhui: aujourdhui))
+        XCTAssertTrue(u.lastPathComponent.contains("-terminee-"))
+        let a = try st.archives()
+        XCTAssertEqual(a.count, 1)
+        verifier(a[0].serie)
+        XCTAssertEqual(a[0].serie.etat, .terminee)
+        XCTAssertEqual(a[0].serie.date(jour: Tension.joursParSerie), aujourdhui.ajoutant(jours: -1))
+        XCTAssertNil(try st.lireSerie())
+        XCTAssertEqual(try st.seriesCompletes().count, 1)
+        // Déjà rempli : rien de plus.
+        XCTAssertNil(try Regles.exempleSimulationSiVide(st, aujourdhui: aujourdhui))
+        XCTAssertEqual(try st.archives().count, 1)
+        // Vraies données jamais touchées.
+        XCTAssertTrue(try Stockage(racine: racine).archives().isEmpty)
+    }
 }

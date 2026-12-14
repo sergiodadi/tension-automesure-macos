@@ -191,6 +191,23 @@ public enum Regles {
         return try st.archiver(s, etat: .terminee, le: maintenant)
     }
 
+    /// Simulation vide (ni série en cours ni archive) : y archive UNE série d'exemple complète (18 mesures
+    /// inventées, terminée hier), pour que les fenêtres montrent des données. Jamais hors simulation.
+    /// Renvoie l'archive écrite, nil si rien n'a été fait.
+    @discardableResult
+    public static func exempleSimulationSiVide<G: RandomNumberGenerator>(_ st: Stockage, aujourdhui: Jour,
+                                                                         using g: inout G) throws -> URL? {
+        guard st.simulation, try st.lireSerie() == nil, st.nomsArchives().isEmpty else { return nil }
+        let s = Demonstration.serie(aujourdhui: aujourdhui.ajoutant(jours: -1), using: &g)
+        return try st.archiver(s, etat: .terminee, le: s.mesures.last!.date)
+    }
+
+    @discardableResult
+    public static func exempleSimulationSiVide(_ st: Stockage, aujourdhui: Jour) throws -> URL? {
+        var g = SystemRandomNumberGenerator()
+        return try exempleSimulationSiVide(st, aujourdhui: aujourdhui, using: &g)
+    }
+
     /// Séance manquée hors du matin, après confirmation : archive la série « abandonnee ».
     @discardableResult
     public static func abandonner(_ st: Stockage, _ serie: Serie, maintenant: Instant) throws -> URL {

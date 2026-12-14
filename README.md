@@ -61,7 +61,7 @@ Toutes les copies d'écran et les exemples utilisent des **données inventées**
 | Rapport PDF de la série (série en cours complète, sinon dernière série terminée) | Fichier, ⌘R |
 | Statistiques ; PDF des statistiques | Fichier, ⌘T ; ⇧⌘T |
 | Archives (séries terminées et abandonnées, rapport d'une série terminée) | Fichier, ⇧⌘A |
-| Mode simulation : série séparée, sans contrôle des heures, pour essayer | Fichier, ⇧⌘S |
+| Mode simulation : série séparée, sans contrôle des heures, pour essayer (une série d'exemple complète au départ) | Fichier, ⇧⌘S |
 | Remettre à zéro la série en cours (effacement définitif, après confirmation) | Fichier |
 | Bien mesurer sa tension ; Aide de Tension | Aide, ⌘? |
 | Démonstration ; Démonstration complète (valeurs inventées, jamais enregistrées) | Aide |

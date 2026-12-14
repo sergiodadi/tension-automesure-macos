@@ -30,7 +30,18 @@ final class AppModele {
     /// Mode simulation : dossier simulation/, sans contrôle des heures ni identité obligatoire.
     /// Jamais conservé d'un lancement à l'autre.
     /// (Bascules désactivées pendant une demande de remise à zéro ; la remise à zéro vérifie de toute façon le mode.)
-    var simulation = false { didSet { retour = nil; rafraichir() } }
+    /// Première activation sur une simulation vide : une série d'exemple complète y est archivée.
+    var simulation = false {
+        didSet {
+            retour = nil
+            if simulation {
+                let st = Stockage(racine: racine, simulation: true)
+                do { try Regles.exempleSimulationSiVide(st, aujourdhui: horloge.aujourdhui()) }
+                catch { retour = Retour(ton: .erreur, lignes: ["Série d'exemple non créée : \(message(error))"]) }
+            }
+            rafraichir()
+        }
+    }
     /// Remise à zéro demandée (menu Fichier) : mode et série visés, figés jusqu'à la confirmation.
     var demandeRAZ: DemandeRAZ?
 
